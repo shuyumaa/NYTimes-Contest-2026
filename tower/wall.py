@@ -40,6 +40,7 @@ INNER_ORDER = [5, 3, 4, 1, 2, 0]
 
 DOWELS = (0.0, 90.0, 180.0)     # Ø4 dowel holes, top and bottom
 CONDUIT_AT = 135.0              # hidden Ø3.2 wire conduit through every section
+TAPS = {0: (33.0,), 3: (52.5,)}  # 0 = the cellar. Ø1.6 holes from the inner face into the conduit, by section: height above its foot
 
 
 def _deg(s, r):
@@ -134,10 +135,17 @@ def fixings():
     return cuts
 
 
+def taps(n: int, r_from: float = R_IN - 0.5):
+    """A wall prop's LED wire goes straight back through the face into the conduit."""
+    mid = (R_IN + R_OUT) / 2 + 0.5
+    return [bd.Cylinder(0.8, mid - r_from, rotation=(0, 90, 0)).moved(bd.Location(((mid + r_from) / 2, 0, z))).rotate(bd.Axis.Z, CONDUIT_AT)
+            for z in TAPS.get(n, ())]
+
+
 def wall_section(n: int, texture: str = "ashlar") -> bd.Part:
     w = shell()
     w = bd.chamfer(w.edges().filter_by(bd.GeomType.CIRCLE).group_by(bd.Axis.Z)[-1], 0.6)   # top edges
-    w -= bd.Compound(children=bed_joints() + head_joints() + sunk_stones() + chips() + fixings())
+    w -= bd.Compound(children=bed_joints() + head_joints() + sunk_stones() + chips() + fixings() + taps(n))
     w.label, w.color = f"wall {n}", CHARCOAL
     return w
 
@@ -186,9 +194,16 @@ def wall_test():
     return wall_section(1)
 
 
+@model
+def wall_floor3_tapped():
+    """Floor 3's section: the plain section plus the lens tap at z 52.5."""
+    return wall_section(3)
+
+
 if __name__ == "__main__":
     wall_00_elevation()
     wall_01_shell()
     wall_02_courses()
     wall_03_stones()
     wall_test()
+    wall_floor3_tapped()

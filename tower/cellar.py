@@ -275,6 +275,7 @@ def fixings():
         cuts.append(bd.Cylinder(2.15, 6, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MAX)).moved(
             _at((W.R_IN + W.R_OUT) / 2, a, S.CELLAR_H)))
     cuts.append(bd.Cylinder(1.6, S.CELLAR_H, align=Z).moved(_at((W.R_IN + W.R_OUT) / 2, W.CONDUIT_AT)))
+    cuts += W.taps(0)                                 # the torch strap's wires (Task 7)
     from stair import cellar_floor_pin_holes          # the Dungeon's own flight is pinned here (Task 5)
     cuts += cellar_floor_pin_holes()
     return cuts

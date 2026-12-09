@@ -11,7 +11,7 @@ feel 8 clicks. Too stiff: keep it. Too weak: try N52 magnets or tell me to shrin
 | --- | --- | --- | --- |
 | `exports/floor/floor_disc.3mf` | PLA matte stone grey | 4 (+1 cellar lid later) | Top face up, 0.16 mm layers, no supports. Stair hole rotates per floor: see Task 5 |
 | `exports/floor/floor_disc_with_bay.step` | PETG (bay + lid) | 4 | Bay and lid split in Bambu Studio; open side down |
-| `exports/wall/wall_section.3mf` | PLA matte charcoal | 4 | Upright, 0.16 mm layers, no supports; Ø4 × 12 wooden dowels between sections |
+| `exports/wall/wall_section.3mf` | PLA matte charcoal | 3 (+ `wall_section_floor3.3mf` ×1) | Upright, 0.16 mm layers, no supports; Ø4 × 12 wooden dowels between sections |
 
 ## Cellar
 | File | Material | Count | Notes |
@@ -50,3 +50,25 @@ Files in `exports/rooms/`. Nozzle 0.2, layers 0.08, PLA unless noted. Props glue
 | scriptorium_05_railing.3mf | Brown PLA | Upright |
 
 `floor1.step` and `floor2.step` hold each floor assembled, for checking fit in another program.
+
+## Rooms: floor 3 (Camera Obscura), floor 4 (Battlements), the dungeon, the roof
+
+Files in `exports/rooms/` (roof in `exports/roof/`). Nozzle 0.2, layers 0.08, PLA unless noted.
+
+| File | Material | Notes |
+| --- | --- | --- |
+| obscura_01_lens_port.3mf | Grey PLA; lens in clear PETG | Glue to the wall at 135°, z 52; feed the LED wire through the tap |
+| obscura_02_screen.3mf | Brown frame; cream linen | Tree supports under the frame head (accepted) |
+| obscura_print_portraits.3mf | Brown PLA | Face-up, no supports; hang on 2 mm foam pads |
+| obscura_04_map_table.3mf | Brown PLA | Tree supports under the top; lantern wire down the pedestal into the 90° up-hole |
+| battlements_print_plinth.3mf | Grey PLA | Upside down; foot chamfer keeps support small. Glue a 6×3 magnet in the socket pocket (same pole as the start sockets) |
+| battlements_print_crane.3mf, battlements_print_scaffolds.3mf | Brown PLA | Lying flat; scaffolds glue to the wall |
+| battlements_04_stone.3mf | Grey PLA | |
+| dungeon_01_torch_strap.3mf | Charcoal PLA; flames in translucent orange | Wire runs inside the strap to the tap at z 33 |
+| dungeon_02_chains.3mf | Charcoal PLA | Tree supports under the links |
+| dungeon_03_throne.3mf | Charcoal PLA | On its base; stands outside the cellar, not glued |
+| ../roof/roof_print.3mf | Charcoal PLA, 0.16 layers on a 0.4 nozzle | Lifts off; sits on three Ø4 × 9.5 wooden dowels (4.5 in the wall, 5 proud) in wall 4 |
+| ../wall/wall_section_floor3.3mf | Charcoal PLA | Use this for floor 3's wall (it has the lens tap); the other three are the plain section |
+
+`exports/cellar/cellar_print.3mf` was re-exported: it now has the torch tap at z 33.
+`floor3.step`, `floor4.step` and `cellar_dressed.step` hold each floor assembled.
