@@ -24,3 +24,11 @@ Assembly: press the Ø8 rod 35 mm into the newel (a drop of CA), tighten the M3 
 The newel is floor 1's collar: glue one 6×3 magnet in its top pocket, pole as the collars'.
 Do **not** print `collar_floor1`. Stick 1 mm felt as a ring (r 20–64) under the base.
 Start sockets take 5×2 magnets (the 6×3 is too tall for the cellar floor).
+
+## Stairs
+| File | Material | Count | Notes |
+| --- | --- | --- | --- |
+| `exports/stair/stair.3mf` | PLA matte ash grey | 4 | Upright, 0.2 mm layers, 15 % infill, no supports |
+| `exports/stair/cellar_stair.3mf` | PLA matte charcoal | 1 | Upright, no supports |
+
+Each flight is located by two 1.75 mm filament offcuts (≈ 5 mm long) in its pin holes, then glued.
