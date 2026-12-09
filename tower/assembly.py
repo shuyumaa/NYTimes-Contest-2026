@@ -21,7 +21,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import build123d as bd  # noqa: E402
 from cad import model  # noqa: E402
-from cad.build123d import animation, mechanism_state  # noqa: E402
+from cad.build123d import animation, mechanism_state, posed  # noqa: E402
 
 import spec as S  # noqa: E402
 import hub as H  # noqa: E402
@@ -35,6 +35,7 @@ from rooms import dungeon as DG  # noqa: E402
 Z = (bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
 ROOMS = {1: F1, 2: F2, 3: F3, 4: F4}
 STEEL, BEARING = "#9aa0a6", "#c9ccd1"
+COLUMN_GREY = "#7d7a74"                    # collars in grey PETG: they read as the tower's stone column
 
 # The spindle: pressed into the newel, it stops under floor 4's plinth peg (which sits 1.5 mm above
 # floor 4's underside). A 500 mm rod cut to length.
@@ -49,6 +50,8 @@ LENS_MM = 24.0
 LENS_BACK = 210.0
 LENS_EYE = S.DISC_T + 40.0                 # above the floor's underside
 ROOM_CENTRE_R = 25.0                       # the sight line must reach this close to the axis
+# The click each floor is filmed at: its stair and tall props turned out of the lens's way.
+FILM_CLICKS = {1: 2, 2: 1, 3: 1, 4: 2}
 
 
 def lens_camera(n):
@@ -86,8 +89,8 @@ def rotating_parts(n):
 
 def rotating(n, k=0):
     """Floor n's turning parts, placed in the world at click k (for checks)."""
-    c = bd.Compound(children=rotating_parts(n))
-    return c.rotate(bd.Axis.Z, S.click_angle(k)).moved(bd.Location((0, 0, S.floor_z(n))))
+    a, z = S.click_angle(k), S.floor_z(n)
+    return bd.Compound(children=[p.rotate(bd.Axis.Z, a).moved(bd.Location((0, 0, z))) for p in rotating_parts(n)])
 
 
 def storey_fixed(n):
@@ -96,6 +99,7 @@ def storey_fixed(n):
     kids = [_up(k, S.floor_z(n)) for k in kids]
     if n >= 2:
         c = H.collar(H.COLLAR_H)
+        c.color = COLUMN_GREY
         kids.append(_up(c, S.floor_z(n) - H.HUB_H - H.COLLAR_H))
     return bd.Compound(children=kids, label=f"walls {n}")
 
@@ -124,6 +128,7 @@ def build_tower(ks=(0, 0, 0, 0)):
     for n in range(1, 5):
         for k in range(S.CLICKS):
             mechanism_state(t, f"f{n}_k{k}", **{f"floor{n}": S.click_angle(k)})
+    mechanism_state(t, "film", **{f"floor{n}": S.click_angle(FILM_CLICKS[n]) for n in range(1, 5)})
     for k in range(S.CLICKS):
         mechanism_state(t, f"all_k{k}", **{f"floor{n}": S.click_angle(k) for n in range(1, 5)})
     return t
@@ -132,6 +137,33 @@ def build_tower(ks=(0, 0, 0, 0)):
 @model
 def tower():
     return build_tower()
+
+
+@model
+def tower_film():
+    """The tower at its film pose: every floor turned so the lens sees into the room."""
+    return posed(tower(), "film")
+
+
+# ---- print files: each floor's own disc (its stair hole, stair pins and collar bore differ) ----------
+@model
+def disc_floor1():
+    return C.disc_for(1)
+
+
+@model
+def disc_floor2():
+    return C.disc_for(2)
+
+
+@model
+def disc_floor3():
+    return C.disc_for(3)
+
+
+@model
+def disc_floor4():
+    return C.disc_for(4)
 
 
 EXPLODE_LIFT = 70.0                        # each storey rises this much more than the one below
@@ -151,4 +183,7 @@ def tower_exploded():
 
 if __name__ == "__main__":
     tower()
+    tower_film()
     tower_exploded()
+    for f in (disc_floor1, disc_floor2, disc_floor3, disc_floor4):
+        f()

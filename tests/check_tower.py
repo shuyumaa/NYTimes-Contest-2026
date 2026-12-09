@@ -48,11 +48,12 @@ except json.JSONDecodeError:
     print(out.stdout[-2000:], out.stderr[-2000:])
 check(rep is not None, "interference ran")
 if rep is not None:
-    clashes = [p for p in rep.get("pairs", rep.get("interferences", [])) if not p.get("fit")]
-    unmeasured = rep.get("unmeasured", [])
+    m = rep.get("measurements", {})
+    clashes, unmeasured = m.get("overlaps", []), m.get("unmeasured", [])
     for p in clashes[:12]:
         print("   ", json.dumps(p)[:240])
-    check(not clashes, f"no parts share volume at as-built + {len(poses)} poses ({len(clashes)} pairs)")
+    check(len(m.get("poses", [])) == len(poses) + 1, f"all {len(poses)} poses taken ({len(m.get('poses', [])) - 1})")
+    check(rep.get("ok") is True and not clashes, f"no parts share volume at as-built + {len(poses)} poses ({len(clashes)} pairs)")
     check(not unmeasured, f"every pair measured ({len(unmeasured)} not)")
 
 # ---- 2. running gap between rotating floors ----------------------------------------------------
@@ -66,22 +67,32 @@ for ks in (poses[0], poses[3], poses[8]):
 top = h.shape.bounding_box().max.Z
 check(top <= 450.0, f"tower height {top:.1f} <= 450")
 
-# ---- 4. the lens: a clear sight line, and a snapshot per floor ---------------------------------
-shape = h.shape
-solids = list(shape.leaves)
+# ---- 4. the lens: which clicks see the room centre, the film pose, a snapshot per floor ----------
+def blocked(n, k):
+    cam, target = T.lens_camera(n)
+    seg = bd.Vector(target[0], -T.ROOM_CENTRE_R, target[2]) - bd.Vector(cam)
+    ray = bd.Solid.make_cylinder(1.0, seg.length, bd.Plane(origin=cam, z_dir=seg))
+    near = list(T.rotating(n, k).leaves) + list(T.storey_fixed(n).leaves) + (list(T.crown().leaves) if n == 4 else [])
+    hits = []
+    for s in near:
+        if s.bounding_box().overlaps(ray.bounding_box()):
+            x = s & ray
+            if x is not None and x.volume > 1e-6:
+                hits.append(s.label or "?")
+    return hits
+
+
 lens_dir = ROOT / "renders" / "lens"
 lens_dir.mkdir(parents=True, exist_ok=True)
 for n in range(1, 5):
+    clear = [k for k in range(S.CLICKS) if not blocked(n, k)]
+    print(f"     floor {n}: the lens sees the room centre at clicks {clear}")
+    check(T.FILM_CLICKS[n] in clear, f"floor {n}: film click {T.FILM_CLICKS[n]} is clear (blocked: {blocked(n, T.FILM_CLICKS[n])})")
     cam, target = T.lens_camera(n)
-    end = (target[0], -T.ROOM_CENTRE_R, target[2])
-    seg = bd.Vector(end) - bd.Vector(cam)
-    ray = bd.Solid.make_cylinder(1.0, seg.length, bd.Plane(origin=cam, z_dir=seg))
-    hit = [s.label or "?" for s in solids if s.bounding_box().overlaps(ray.bounding_box()) and (s & ray).volume > 1e-6]
-    check(not hit, f"floor {n}: the lens sees the room centre at click 0 (blocked by {hit})")
     camera = {"position": list(cam), "target": list(target), "up": [0, 0, 1]}
     display = {"camera": {"projection": "perspective", "focalLength": T.LENS_MM}}
     png = lens_dir / f"floor{n}_lens.png"
-    r = subprocess.run(["cad", "model", "snapshot", doc, str(png), "--preview", "--camera", json.dumps(camera),
+    r = subprocess.run(["cad", "model", "snapshot", doc, str(png), "--preview", "--pose", "film", "--camera", json.dumps(camera),
                         "--display", json.dumps(display)], capture_output=True, text=True)
     check(r.returncode == 0 and png.exists(), f"floor {n}: lens snapshot saved ({r.stderr.strip()[-160:]})")
 

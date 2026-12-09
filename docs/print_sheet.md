@@ -9,7 +9,7 @@ feel 8 clicks. Too stiff: keep it. Too weak: try N52 magnets or tell me to shrin
 ## Floors and walls
 | File | Material | Count | Notes |
 | --- | --- | --- | --- |
-| `exports/floor/floor_disc.3mf` | PLA matte stone grey | 4 (+1 cellar lid later) | Top face up, 0.16 mm layers, no supports. Stair hole rotates per floor: see Task 5 |
+| `exports/floor/disc_floor1.3mf` … `disc_floor4.3mf` | PLA matte stone grey | 1 each | Top face up, 0.16 mm layers, no supports. Each floor has its own disc (see "The whole tower") |
 | `exports/floor/floor_disc_with_bay.step` | PETG (bay + lid) | 4 | Bay and lid split in Bambu Studio; open side down |
 | `exports/wall/wall_section.3mf` | PLA matte charcoal | 3 (+ `wall_section_floor3.3mf` ×1) | Upright, 0.16 mm layers, no supports; Ø4 × 12 wooden dowels between sections |
 
@@ -72,3 +72,11 @@ Files in `exports/rooms/` (roof in `exports/roof/`). Nozzle 0.2, layers 0.08, PL
 
 `exports/cellar/cellar_print.3mf` was re-exported: it now has the torch tap at z 33.
 `floor3.step`, `floor4.step` and `cellar_dressed.step` hold each floor assembled.
+
+## The whole tower (Task 8)
+
+- **Discs:** print each floor's own disc, not one disc four times: `exports/floor/disc_floor1.3mf` … `disc_floor4.3mf`. Their stair holes, stair pin holes and collar bores differ. PLA matte stone grey, top face up, 0.16 mm layers, no supports.
+- **Spindle:** cut the 500 mm Ø8 rod to **318.5 mm**. Press it 35.5 mm into the newel and grub it. Its top stops 0.5 mm under floor 4, below the plinth's peg.
+- **Collars (floors 2–4):** print in **grey PETG**. They are the tower's central column on camera.
+- **Assembly:** cellar → spindle → floor 1 (hub + 608, on the newel) → collar 2 → floor 2 → collar 3 → floor 3 → collar 4 → floor 4. Then stack the wall sections on Ø4 dowels, and lift the roof crown on last.
+- **Film pose:** floor 1 at click 2, floors 2 and 3 at click 1, floor 4 at click 2. Count clicks counter-clockwise from the stair facing +X, seen from above.
