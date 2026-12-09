@@ -14,6 +14,9 @@ CLEAR_H = 80.0                       # inside height the 24 mm lens needs
 CELLAR_H = 50.0                      # fixed dungeon base
 ROOF_H = 25.0                        # lift-off roof
 RUN_GAP = 0.5                        # running clearance between stacked floors
+WALL_OD = 240.0                      # fixed outer stone shell (the floors turn inside it)
+WALL_T = 8.0
+WALL_H = FLOOR_H + RUN_GAP           # one wall section = one floor pitch
 OPEN_DEG = 90.0                      # open front, toward the camera
 OPEN_DIR_DEG = 270.0                 # camera stands on -Y
 
@@ -30,7 +33,9 @@ CLICK_R = 18.0                       # radius of the click magnets around the sp
 # --- board sockets and pieces -----------------------------------------------------
 SOCKETS = 8
 SOCKET_D = 33.0
-SOCKET_R = 72.0                      # ring of sockets around the spindle
+SOCKET_R = 64.0                      # ring of sockets around the spindle (72 left no room for stairs)
+STAIR_BAND = (82.0, 106.0)           # radii the stairs and stair holes use
+COLUMN_BASE_D = 60.0                 # stone foot of the central column, on every disc
 PIECE_MAG = (5.0, 2.0)
 PIECE_BASE_D = 32.0
 BOSS_BASE_D = 60.0

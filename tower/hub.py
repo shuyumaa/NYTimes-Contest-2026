@@ -20,7 +20,6 @@ HUB_D = 52.0
 HUB_H = 12.0
 POCKET_D = S.BEARING_D - 2 * S.FIT["press"]      # 21.80 press fit for the 608
 LIP_BORE = 16.0
-DISC_POCKET = (HUB_D + 0.4, 2.0)                   # the floor disc's pocket the hub sits in (centres it)
 SCREW_R, SCREW_ANG = 21.0, (22.5, 112.5, 202.5, 292.5)  # between the click magnets
 MAG_POCKET = (S.CLICK_MAG[0] + 0.2, S.CLICK_MAG[1] + 0.2)  # 6.2 x 3.2
 # ---- collar ----------------------------------------------------------------------
