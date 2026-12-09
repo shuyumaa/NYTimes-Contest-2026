@@ -1,0 +1,6 @@
+{
+  "material": {"name": "PETG (printed, conservative)", "E_MPa": 2000, "nu": 0.38, "yield_MPa": 40},
+  "fixtures": [{"faces": ["hub/f:hub_body.hub~148cbd543953"], "type": "fixed"}],
+  "loads": [{"faces": ["hub/f:hub_body.hub_pmbjne4~0a6a29d48b6b"], "type": "force", "vector_N": [0, 0, -20]}],
+  "margin": 3
+}
