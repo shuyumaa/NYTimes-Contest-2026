@@ -32,3 +32,21 @@ Start sockets take 5×2 magnets (the 6×3 is too tall for the cellar floor).
 | `exports/stair/cellar_stair.3mf` | PLA matte charcoal | 1 | Upright, no supports |
 
 Each flight is located by two 1.75 mm filament offcuts (≈ 5 mm long) in its pin holes, then glued.
+
+## Rooms: floor 1 (Hall of Echoes) and floor 2 (Scriptorium)
+
+Files in `exports/rooms/`. Nozzle 0.2, layers 0.08, PLA unless noted. Props glue down after painting; wall props glue to the wall.
+
+| File | Material | Notes |
+| --- | --- | --- |
+| hall_01_pool_basin.3mf | Grey PLA | Upright; the wire channel lines up over the 90° up-hole |
+| hall_02_pool_with_inlay.3mf | Inlay in clear/translucent PETG | Print the inlay alone, ripples up; 2 mm thick so the LED glows through |
+| hall_03_pillars.3mf | Grey PLA | Upright; tree supports for the rune grooves only |
+| hall_04_rune_arch.3mf, hall_05_broken_column.3mf | Grey PLA | Wall face down on the plate is not needed: they print upright |
+| hall_06_rubble.3mf | Grey PLA | Drum on its flat |
+| scriptorium_01_candelabrum.3mf, scriptorium_02_lectern.3mf | Brown PLA | Upright; clear the wire channels with a 1.5 mm drill |
+| scriptorium_03_chest_and_books.3mf | Brown / cream PLA | |
+| scriptorium_04_shelves.3mf | Brown PLA | Back down; bridges over the books, no supports |
+| scriptorium_05_railing.3mf | Brown PLA | Upright |
+
+`floor1.step` and `floor2.step` hold each floor assembled, for checking fit in another program.
