@@ -50,7 +50,7 @@ def band(r0, r1, a0, a1, z0, z1):
 
 
 def disc_for(n):
-    d = floor_disc(LAYOUT[n]["hole"])
+    d = floor_disc(LAYOUT[n]["hole"], collar_above=n < 4)
     k = LAYOUT[n]["stair"]
     if k is not None:
         d -= bd.Compound(children=ST.disc_pin_holes(k))

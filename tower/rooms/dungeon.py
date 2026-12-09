@@ -81,6 +81,7 @@ def strap():
     ex, ey = C.polar(CHAIN_R, CHAINS[0][0])                      # an eye under the strap for the chain
     eye = bd.Cylinder(1.6, 2.2, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MAX)).moved(bd.Location((ex, ey, z0)))
     s += eye
+    s -= chain(*CHAINS[0])                                         # the first link threads the eye: notch for it
     s = C.clip_to_wall(s)
     s.label, s.color = "torch strap", C.IRON
     return s

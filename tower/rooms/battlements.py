@@ -132,7 +132,7 @@ def crane_parts():
     sl, sw, sh = HOOK_STONE
     st = bd.chamfer(bd.Box(sl, sw, sh, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MAX)).edges(), 0.7)
     st -= bd.Box(sl + 1, 0.6, 0.5).moved(bd.Location((0, sw / 2, -sh / 2)))                    # the rope's sling round it
-    st = _crane_place(st.moved(bd.Location((ru, -CRANE_T / 2 + rt / 2, rv1))))
+    st = _crane_place(st.moved(bd.Location((ru, -CRANE_T / 2 + rt / 2, rv1)))) - c       # the rope's end sits in it
     st.label, st.color = "hoisted stone", C.STONE
     return [c, st]
 

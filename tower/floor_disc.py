@@ -10,11 +10,12 @@ import build123d as bd
 from cad import model
 
 import spec as S
-from hub import SCREW_R, SCREW_ANG, MAG_POCKET, LIP_BORE
+from hub import SCREW_R, SCREW_ANG, MAG_POCKET, LIP_BORE, SHAFT_D
 
 STONE = "#8a8780"        # PLA Matte Ash Grey
 PETG = "#3b3d42"
 CENTRE_HOLE = LIP_BORE + 0.5            # the collar neck of the floor above passes through
+COLLAR_BORE = SHAFT_D + 1.0             # through the column base: the next collar's 45° step and shaft (0.5 a side)
 SOCKET_DEPTH = 2.0                      # 6 - 2 - 3.2 magnet = 0.8 mm skin
 SOCKET_ANG0 = 22.5                      # sockets sit between the click angles
 HOLE_SPAN = 34.0                        # degrees of the stair hole
@@ -131,10 +132,17 @@ def bay_inserts():
             for sx in (-1, 1)]
 
 
-def floor_disc(hole_k: int, *, bay: str = "cr2032") -> bd.Part:
+def collar_bore():
+    """Floors 1-3: the collar of the floor above stands in the column base (found by the Task 8 assembly)."""
+    return bd.Cylinder(COLLAR_BORE / 2, 10.0, align=Z).moved(bd.Location((0, 0, S.DISC_T - 0.2)))
+
+
+def floor_disc(hole_k: int, *, bay: str = "cr2032", collar_above: bool = True) -> bd.Part:
     d = plate() + column_base()
     d -= bd.Compound(children=flagstones())
     d -= socket_cuts() + hub_seat() + [stair_hole(hole_k), wire_channels()] + up_holes() + bay_inserts()
+    if collar_above:
+        d -= collar_bore()
     d.label, d.color = "floor", STONE
     return d
 
