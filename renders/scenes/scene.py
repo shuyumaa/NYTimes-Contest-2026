@@ -165,7 +165,32 @@ def grime(nt, floor_mm, reach=14.0):
     return math_op(nt, "MAXIMUM", math_op(nt, "SUBTRACT", 1.0, math_op(nt, "DIVIDE", h, reach)), 0.0)
 
 
-def stone_colour(nt, pal, floor_mm=None, edge_amt=0.8):
+def soot(nt, sources):
+    """Smoke from each torch: a plume that widens as it climbs the wall and fades by 45 mm up. Soot sits where a
+    real flame would leave it, nowhere else."""
+    co = mm_coords(nt)
+    sep = node(nt, "ShaderNodeSeparateXYZ")
+    link(nt, co, sep.inputs[0])
+    total = None
+    for tx, ty, tz in sources:
+        dx = math_op(nt, "SUBTRACT", sep.outputs["X"], tx)
+        dy = math_op(nt, "SUBTRACT", sep.outputs["Y"], ty)
+        dxy = math_op(nt, "SQRT", math_op(nt, "ADD", math_op(nt, "MULTIPLY", dx, dx), math_op(nt, "MULTIPLY", dy, dy)))
+        dz = math_op(nt, "SUBTRACT", sep.outputs["Z"], tz)
+        width = math_op(nt, "ADD", 4.0, math_op(nt, "MULTIPLY", math_op(nt, "MAXIMUM", dz, 0.0), 0.45))
+        across = math_op(nt, "MAXIMUM", math_op(nt, "SUBTRACT", 1.0, math_op(nt, "DIVIDE", dxy, width)), 0.0)
+        rise = math_op(nt, "MINIMUM", math_op(nt, "MAXIMUM", math_op(nt, "DIVIDE", math_op(nt, "ADD", dz, 2.0), 5.0), 0.0), 1.0)
+        fade = math_op(nt, "MAXIMUM", math_op(nt, "SUBTRACT", 1.0, math_op(nt, "DIVIDE", dz, 45.0)), 0.0)
+        m = math_op(nt, "MULTIPLY", math_op(nt, "MULTIPLY", across, rise), fade)
+        total = m if total is None else math_op(nt, "MAXIMUM", total, m)
+    ragged = math_op(nt, "ADD", 0.55, math_op(nt, "MULTIPLY", noise(nt, 0.35, 5.0, 0.65, co), 0.8))
+    return math_op(nt, "MINIMUM", math_op(nt, "MULTIPLY", total, ragged), 0.92)
+
+
+TORCHES = [tuple(x["at"]) for x in LEDS if x["kind"] == "torch"]
+
+
+def stone_colour(nt, pal, floor_mm=None, edge_amt=0.8, sooted=False):
     base, wash, edge, stain = pal
     b = lin(base)
     var = ramp(nt, noise(nt, 70.0, 4.0), [(0.3, tuple(x * 0.82 for x in b[:3]) + (1,)), (0.7, tuple(min(1, x * 1.18) for x in b[:3]) + (1,))])
@@ -181,6 +206,8 @@ def stone_colour(nt, pal, floor_mm=None, edge_amt=0.8):
     var = mix_rgb(nt, math_op(nt, "MULTIPLY", cracks(nt), 0.6), var, lin(wash))
     if floor_mm is not None:
         var = mix_rgb(nt, math_op(nt, "MULTIPLY", grime(nt, floor_mm), 0.7), var, lin(wash))
+    if sooted and TORCHES:
+        var = mix_rgb(nt, soot(nt, TORCHES), var, lin("#0a0907"))       # lamp black: the soot of tallow
     return wash_and_edge(nt, var, wash, edge, edge_amt=edge_amt)
 
 
@@ -203,7 +230,7 @@ def bump(nt, bsdf, strength, scale, normal=None):
 
 def mat_stone(room):
     m, nt, bsdf = new_mat(f"stone_{room}")
-    col, n = stone_colour(nt, STONE[room])
+    col, n = stone_colour(nt, STONE[room], sooted=(room == 0))
     link(nt, col, bsdf.inputs["Base Color"])
     bsdf.inputs["Roughness"].default_value = 0.88
     bump(nt, bsdf, 0.25, 260.0, n)
@@ -277,6 +304,21 @@ def mat_plain(name, hexs, rough=0.8, metal=0.0, emit=None, strength=0.0, transmi
     if emit:
         bsdf.inputs["Emission Color"].default_value = lin(emit)
         bsdf.inputs["Emission Strength"].default_value = strength
+    return m
+
+
+def mat_candelabrum():
+    """Brass gone dull, its cups crusted with beeswax that ran down in beads: wax above the arms, brass below."""
+    m, nt, bsdf = new_mat("candelabrum")
+    sep = node(nt, "ShaderNodeSeparateXYZ")
+    link(nt, mm_coords(nt), sep.inputs[0])
+    z = math_op(nt, "SUBTRACT", sep.outputs["Z"], FLOOR_Z[2] + 6.0 + 29.0)        # cup bottoms: 30 mm above the 6 mm disc top
+    wax = math_op(nt, "MINIMUM", math_op(nt, "MAXIMUM", math_op(nt, "ADD", math_op(nt, "DIVIDE", z, 1.5),
+                  math_op(nt, "MULTIPLY", noise(nt, 0.9, 3.0, 0.6, mm_coords(nt)), 1.2)), 0.0), 1.0)
+    col = mix_rgb(nt, wax, lin("#7d6233"), lin("#d8c48e"))
+    link(nt, col, bsdf.inputs["Base Color"])
+    link(nt, mix_rgb(nt, wax, (0.9, 0.9, 0.9, 1), (0.0, 0.0, 0.0, 1)), bsdf.inputs["Metallic"])
+    bsdf.inputs["Roughness"].default_value = 0.45
     return m
 
 
@@ -428,7 +470,7 @@ FLOORS = {0: floor_dungeon, 1: floor_hall, 2: floor_scriptorium, 3: floor_obscur
 def mat_floor(room):
     """A disc (or the cellar): its own room's paving on top, the room's stone on the edges."""
     m, nt, bsdf = new_mat(f"floor_{room}")
-    side, n = stone_colour(nt, STONE[room])
+    side, n = stone_colour(nt, STONE[room], sooted=(room == 0))
     top, rough, height = FLOORS[room](nt)
     top, _ = wash_and_edge(nt, top, STONE[room][1], STONE[room][2], edge_amt=0.25, wash_amt=0.7)
     up = up_mask(nt)
@@ -462,6 +504,7 @@ def assign(model):
     hidden = mat_plain("hidden", "#2a2c30", rough=0.6)
     steel = mat_plain("steel", "#8d9196", rough=0.3, metal=1.0)
     books = mat_books()
+    candle = mat_candelabrum()
     collar = mat_stone(1)
     floors = {r: mat_floor(r) for r in FLOORS}
 
@@ -495,7 +538,9 @@ def assign(model):
             return lens
         if label == "lens port":
             return mats[3]
-        if label in ("candelabrum",):
+        if label == "candelabrum":
+            return candle
+        if label == "lens ring":
             return brass
         if label in ("shelves A", "shelves B"):
             return books

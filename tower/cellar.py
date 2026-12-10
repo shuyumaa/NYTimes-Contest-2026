@@ -269,6 +269,26 @@ def floor_joints():
     return [c & keep for c in cuts]
 
 
+FLAG_CHIPS = [(1, 0.0), (2, 1.0), (4, 0.0), (6, 1.0), (8, 0.0), (10, 1.0), (12, 0.0)]   # (cross joint, which end)
+CHIP_DEPTH = 0.7
+
+
+def floor_chips():
+    """Chipped flagstone corners where a cross joint meets its neighbour: a V notch 0.7 mm deep, as if
+    a dropped iron had knocked the edge off. Printable: the notch opens upward."""
+    cuts = []
+    half_diag = 3.0 * math.sqrt(2) / 2
+    for i, end in FLAG_CHIPS:
+        xa, la, xb, lb = CROSS_JOINTS[i]
+        x, y = _on(la, xa) if end == 0.0 else _on(lb, xb)
+        if abs(y) > 100:                                   # front/back edge: chip on the inside instead
+            y = y * 0.9
+        n = bd.Box(3.0, 3.0, 3.0).rotate(bd.Axis.X, 45).rotate(bd.Axis.Z, 25 + 40 * i)
+        cuts.append(n.moved(bd.Location((x, y, FLOOR_TOP + half_diag - CHIP_DEPTH))))
+    keep = bd.Cylinder(W.R_IN - 0.5, FLOOR_TOP + 3, align=Z) - bd.Cylinder(PLINTH[0] + 1, FLOOR_TOP + 3, align=Z)
+    return [c & keep for c in cuts]
+
+
 def fixings():
     cuts = []
     for a in W.DOWELS:
@@ -290,7 +310,7 @@ def cellar_base(stage: int = 6) -> bd.Part:
         b += tomb()
     cuts = []
     if stage >= 6:
-        cuts += floor_joints() + ring_joints()
+        cuts += floor_joints() + ring_joints() + floor_chips()
     if stage >= 2:
         cuts += newel_cuts()
     if stage >= 3:

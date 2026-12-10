@@ -26,6 +26,8 @@ POOL_R = (13.0, 10.5, 11.5)            # outer, cavity, inlay ledge
 POOL_H = (1.0, 4.5, 7.0)               # cavity floor, ledge, rim (above the disc top)
 INLAY_T = 2.0
 RIM_JOINTS = (12, 71, 128, 199, 262, 318)
+RIM_MOULDING = (2.6, 0.5, 0.8)            # groove below the rim top, depth into the wall, height (a cut, nothing overhangs)
+FLUTE = (0.8, 0.5, 1.7)                   # width, depth, offset from the face centre: two per outer face
 RIPPLE = (1.4, -0.9)                   # a drop fell a little off-centre
 RIPPLE_ARCS = [                        # (radius, from°, span°): broken rings, never a target
     (2.6, 35, 230),
@@ -63,6 +65,8 @@ def pool_basin():
     hf, hl, hr = POOL_H
     pts = [(0, 0), (ro, 0), (ro, hr - 0.8), (ro - 0.8, hr), (rl, hr), (rl, hl), (rc, hl), (rc, hf), (0, hf)]
     b = bd.revolve(bd.make_face(bd.Polyline(*[(r, 0, z) for r, z in pts], close=True)), bd.Axis.Z, 360)
+    g = bd.Cylinder(ro + 1, RIM_MOULDING[2], align=C.Z) - bd.Cylinder(ro - RIM_MOULDING[1], RIM_MOULDING[2], align=C.Z)
+    b -= g.moved(bd.Location((0, 0, hr - RIM_MOULDING[0])))
     for a in RIM_JOINTS:
         j = bd.Box(ro - rl + 1.5, 0.8, 0.5, align=(bd.Align.MIN, bd.Align.CENTER, bd.Align.MAX)).moved(bd.Location((rl - 0.5, 0, hr)))
         b -= j.rotate(bd.Axis.Z, a)
@@ -87,7 +91,20 @@ def pool_inlay():
     return d
 
 
-def pillar(r, deg, h, word, chipped=None):
+def _flutes(h):
+    """Two carved grooves on each face that does not carry runes (−x, ±y), stopping short of base and capital."""
+    w, d, off = FLUTE
+    z0, z1 = 6.0, h - 6.0
+    cuts = []
+    for ang in (90, 180, 270):
+        for o in (-off, off):
+            g = bd.Box(d * 2, w, z1 - z0, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
+            g = g.moved(bd.Location((4.2, o, z0))).rotate(bd.Axis.Z, ang)
+            cuts.append(g)
+    return cuts
+
+
+def pillar(r, deg, h, word, chipped=None, flutes=True):
     p = bd.chamfer(bd.Box(11, 11, 3, align=C.Z).edges().group_by(bd.Axis.Z)[-1], 1.0)
     shaft = bd.Box(8.4, 8.4, h - 6, align=C.Z)
     shaft = bd.chamfer(shaft.edges().filter_by(bd.Axis.Z), 1.2)
@@ -98,6 +115,8 @@ def pillar(r, deg, h, word, chipped=None):
     p += cap.moved(bd.Location((0, 0, h - 3)))
     face = bd.Plane(origin=(4.2, 0, 8.0), x_dir=(0, 1, 0), z_dir=(1, 0, 0))   # the face looking at the axis
     p -= bd.Compound(children=C.rune_cuts(word, face))
+    if flutes:
+        p -= bd.Compound(children=_flutes(h))
     if chipped == "capital":
         p -= bd.Box(4, 4, 4).rotate(bd.Axis.X, 35).rotate(bd.Axis.Y, 20).moved(bd.Location((5.2, 5.2, h - 0.5)))
     p = C.at(r, deg, C.TOP, face="in") * p

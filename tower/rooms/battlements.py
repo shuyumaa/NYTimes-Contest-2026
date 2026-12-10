@@ -49,6 +49,9 @@ CRANE_BEAMS = [                               # (u0, v0, u1, v1, width): set out
     (92.5, 64.0, 66.0, 91.5, 3.2),            # jib brace
 ]
 ROPE = (47.5, 91.5, 68.0, 1.4)                # u, from v, to v, thickness
+ROPE_TWISTS = 11                               # lay grooves along the hanging rope (a three-strand twist reads as diagonals)
+LAY = (30.0, 0.4, 0.5)                         # lay angle°, groove depth, groove width
+TOOLING = (1.3, 0.4, 0.5, 18.0)                # chisel-mark pitch, depth, width, angle° across the block top
 HOOK_STONE = (8.0, 7.0, 6.0)                  # hangs under the rope
 LANTERN = (6.0, 7.5)                          # on the mast head: width, height
 
@@ -118,7 +121,13 @@ def _crane_local():
     lan -= bd.Cylinder(1.3, 3.2, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MAX)).moved(bd.Location((u, 0, h + lh)))
     c += lan
     ru, rv0, rv1, rt = ROPE
-    c += bd.Box(rt, rt, rv0 - rv1 + 0.5, align=C.Z).moved(bd.Location((ru, -CRANE_T / 2 + rt / 2, rv1 - 0.5)))   # on the back face: prints on the plate
+    rope = bd.Box(rt, rt, rv0 - rv1 + 0.5, align=C.Z).moved(bd.Location((ru, -CRANE_T / 2 + rt / 2, rv1 - 0.5)))   # on the back face: prints on the plate
+    pitch = (rv0 - rv1 - 2.0) / (ROPE_TWISTS - 1)
+    ang, dep, gw = LAY
+    for k in range(ROPE_TWISTS):                      # cut into the free (top-in-print) face and notching both edges
+        g = bd.Box(rt + 1.6, 2 * dep, gw).rotate(bd.Axis.Y, ang)
+        rope -= g.moved(bd.Location((ru, -CRANE_T / 2 + rt, rv1 + 1.0 + k * pitch)))
+    c += rope
     c -= bd.Cylinder(0.8, h + lh, align=C.Z).moved(bd.Location((u, 0, -0.5)))       # wire up the mast
     for v in (12.0, 47.0, 81.0):                                                     # pegged joints
         c -= bd.Box(w + 1, 0.6, 0.6).moved(bd.Location((u, CRANE_T / 2, v)))
@@ -165,8 +174,11 @@ def scaffold(deg, width, top, ledgers, braces, boards, flat=False):
         for v in [v for v in ledgers if v < C.CEILING - 2]:        # none above the wall top: the roof lifts there
             putlogs.append(bd.Box(12.0, LEDGER, LEDGER, align=(bd.Align.MAX, bd.Align.CENTER, bd.Align.CENTER)).moved(
                 bd.Location((-SCAFFOLD_T - 0.8 + 0.01, u, v))))
-    for u, v in ((posts[0] + 0.8, ledgers[0] - 2.0), (posts[1] - 0.8, ledgers[-1] - 2.0)):   # rope lashings
-        f += bd.Box(0.8, POST + 1.2, 1.2, align=(bd.Align.MIN, bd.Align.CENTER, bd.Align.CENTER)).moved(bd.Location((-0.8, u, v)))
+    for u, v in _crossings(posts, ledgers):          # a square lashing at every post-ledger crossing: an X of cord over a frapping turn
+        lash = bd.Box(1.0, POST + 1.0, 1.0, align=(bd.Align.MIN, bd.Align.CENTER, bd.Align.CENTER))
+        for a in (45, -45):
+            lash += bd.Box(1.0, 0.9, LEDGER + POST, align=(bd.Align.MIN, bd.Align.CENTER, bd.Align.CENTER)).rotate(bd.Axis.X, a)
+        f += lash.moved(bd.Location((-1.0, u, v)))
     p = C.clip_to_wall(_plane(deg) * (f + bd.Compound(children=putlogs)))
     if flat:
         p = (_plane(deg).inverse() * p).rotate(bd.Axis.Y, 90)
@@ -175,17 +187,41 @@ def scaffold(deg, width, top, ledgers, braces, boards, flat=False):
     return p
 
 
+def _crossings(posts, ledgers):
+    return [(u, v) for u in posts for v in ledgers]
+
+
+def lashings_count(spec):
+    deg, width, top, ledgers, *_ = spec
+    hw = width / 2
+    return len(_crossings((-hw + POST / 2, hw - POST / 2), ledgers))
+
+
 def scaffolds():
     return [scaffold(*s) for s in SCAFFOLDS]
 
 
-def stone_blocks():
+def _tool_marks(l, w, h, i):
+    """Parallel claw-chisel strokes across the top bed, the angle changing block to block as a mason works."""
+    pitch, dep, gw, ang = TOOLING
+    ang = ang + 25 * i
+    cuts, n = [], int((l - 2.4) / pitch)
+    for k in range(n):
+        x = -l / 2 + 1.2 + (k + 0.5) * pitch
+        g = bd.Box(gw, w - 2.0, 2 * dep).rotate(bd.Axis.Z, ang).moved(bd.Location((x, 0, h)))
+        cuts.append(g & bd.Box(l - 1.6, w - 1.6, 2 * dep, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.CENTER)).moved(bd.Location((0, 0, h))))
+    return cuts
+
+
+def stone_blocks(tooled=True):
     out, tops = [], []
     for i, (r, a, l, w, h, turn) in enumerate(BLOCKS):
         base = 0.0 if ON[i] is None else tops[ON[i]]
         z = C.TOP + base
         b = bd.chamfer(bd.Box(l, w, h, align=C.Z).edges(), 0.6)
         b -= bd.Box(l + 1, 0.6, 0.5).moved(bd.Location((0, -w / 2, h * 0.55)))      # a mason's line scored along it
+        if tooled:
+            b -= bd.Compound(children=_tool_marks(l, w, h, i))
         out.append(C.at(r, a, z) * b.rotate(bd.Axis.Z, turn))
         tops.append(base + h)
     fused = out[0]

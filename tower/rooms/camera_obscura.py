@@ -30,6 +30,7 @@ LENS_Z = W.TAPS[N][0] + C.SEC_Z0           # 52: the wall's tap is cut at this h
 BOSS = dict(half_w=12.0, below=15.0, above=11.0, face=6.0)     # local x = depth from the wall face
 RING = (7.0, 5.0)                          # brass ring, outer and inner radius
 LENS = (5.0, 1.8)                          # clear disc: radius, thickness (seat is 0.1 bigger)
+LENS_RING = (1.2, 8)                       # brass bezel thickness, knurl notches round its edge
 RAYS = [(-13, 3.2), (197, 3.4), (223, 5.0), (252, 6.1), (281, 5.3), (309, 4.4), (337, 2.8)]   # (angle, length) cut by eye, under and beside the ring: the weathered top has no room
 
 # ---- projection screen (wall, at the right jamb, opposite the lens) -----------------------------
@@ -82,7 +83,9 @@ def lens_boss():
     seat = bd.Cylinder(LENS[0] + 0.1, 2.0, rotation=(0, 90, 0), align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)).moved(bd.Location((b["face"] - 1.0, 0, 0)))
     pocket = bd.Cylinder(2.0, 4.0, rotation=(0, 90, 0), align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)).moved(bd.Location((1.0, 0, 0)))
     wire = bd.Cylinder(0.8, 6.0, rotation=(0, 90, 0), align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)).moved(bd.Location((-4.0, 0, 0)))
-    blk -= seat + pocket + wire
+    bezel = bd.Cylinder(RING[0] + 0.15, LENS_RING[0] + 0.4, rotation=(0, 90, 0), align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
+    bezel -= bd.Cylinder(LENS[0] + 0.1, LENS_RING[0] + 0.4, rotation=(0, 90, 0), align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
+    blk -= seat + pocket + wire + bezel.moved(bd.Location((b["face"] + 1.0 - LENS_RING[0], 0, 0)))    # seat for the brass bezel
     p = C.clip_to_wall(_local(W.R_IN, LENS_AT, LENS_Z) * blk)
     p.label, p.color = "lens port", C.STONE
     return p
@@ -94,6 +97,22 @@ def lens():
     d = _local(W.R_IN, LENS_AT, LENS_Z) * d.moved(bd.Location((BOSS["face"] - 0.9, 0, 0)))
     d.label, d.color = "lens", CLEAR
     return d
+
+
+def lens_ring():
+    """A separate brass bezel in front of the stone ring: printed flat, painted brass, glued on."""
+    t, n = LENS_RING
+    r = bd.Cylinder(RING[0], t, rotation=(0, 90, 0), align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
+    r -= bd.Cylinder(LENS[0] + 0.2, t, rotation=(0, 90, 0), align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
+    front = r.edges().filter_by(bd.GeomType.CIRCLE).group_by(bd.Axis.X)[-1]
+    r = bd.chamfer(front.sort_by(lambda e: e.radius)[:1], 0.4)                 # bevelled inner lip
+    for k in range(n):
+        g = bd.Box(t + 1, 0.8, 0.8).moved(bd.Location((t / 2, 0, RING[0]))).rotate(bd.Axis.X, k * 360 / n + 11)
+        r -= g
+    r = r.moved(bd.Location((BOSS["face"] + 1.0 - t, 0, 0)))      # flush with where the stone ring stood: nothing more in the stair's path
+    r = _local(W.R_IN, LENS_AT, LENS_Z) * r
+    r.label, r.color = "lens ring", BRASS
+    return r
 
 
 # ---- screen ---------------------------------------------------------------------------------------
@@ -113,6 +132,12 @@ def screen():
     sa, sz = RAIL
     frame = C.band(fr, W.R_IN + 1, a0, a1, z0, z1) - C.band(fr - 1, W.R_IN + 2, a0 + sa, a1 - sa, z0 + sz, z1 - sz)
     frame -= C.band(fr - 1, W.R_IN + 2, a0 + sa + 0.6, a1 - sa - 0.6, z1 - 0.6, z1 + 1)      # a worn top rail
+    for a in (a0 + sa / 2, a1 - sa / 2):                                                   # pegged mortise corners
+        for z in (z0 + sz / 2, z1 - sz / 2 - 0.3):
+            frame += _local(fr, a, z) * bd.Cylinder(0.6, 0.6, rotation=(0, 90, 0), align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)).moved(bd.Location((-0.2, 0, 0)))
+    for z in (z0 + sz, z1 - sz):                                                           # the joint line where rail meets stile
+        for a in (a0 + sa, a1 - sa):
+            frame -= _local(fr, a, z) * bd.Box(0.8, 0.5, 0.5)
     frame = C.clip_to_wall(frame)
     frame.label, frame.color = "screen frame", C.WOOD
     linen = C.clip_to_wall(C.band(lr, W.R_IN + 1, a0 + sa, a1 - sa, z0 + sz, z1 - sz))
@@ -180,13 +205,25 @@ def map_table():
     return p
 
 
-def map_sheet():
+FRAME_PEGS = 4
+
+
+def map_sheet(scroll=True):
     t = TABLE
     s = bd.Box(t["u1"] - 2.4, t["depth"] - 3.4, 0.6, align=(bd.Align.MIN, bd.Align.CENTER, bd.Align.MIN)).moved(bd.Location((0.7, 0, t["h"] + t["top_t"] - 0.6)))
     for (u0, v0), (u1, v1) in zip(COAST, COAST[1:]):
         L = math.hypot(u1 - u0, v1 - v0)
         g = bd.Box(L + 0.5, 0.5, 0.6).rotate(bd.Axis.Z, math.degrees(math.atan2(v1 - v0, u1 - u0)))
         s -= g.moved(bd.Location(((u0 + u1) / 2 + 0.7, (v0 + v1) / 2, t["h"] + t["top_t"])))
+    if scroll:                                     # the chart's far end is still rolled: a curl, hollow at the ends
+        rr, L = 1.4, t["depth"] - 3.4
+        u = t["u1"] - 1.7 - rr
+        zc = t["h"] + t["top_t"] + rr - 0.2
+        roll = bd.Cylinder(rr, L, rotation=(90, 0, 0)).moved(bd.Location((u, 0, zc)))
+        roll &= bd.Box(2 * rr, L, 2 * rr - 0.2, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MAX)).moved(bd.Location((u, 0, zc + rr)))
+        for side in (-1, 1):
+            roll -= bd.Cylinder(0.55, 1.2, rotation=(90, 0, 0)).moved(bd.Location((u + 0.2, side * (L / 2 - 0.6), zc + 0.1)))
+        s += roll
     s = C.at(C.CHANNEL_R, TABLE_AT, C.TOP, face="in") * (bd.Location((0, 0, 0), (0, 0, 90)) * s)
     s.label, s.color = "map", C.PARCHMENT
     return s
@@ -209,7 +246,7 @@ def disc_props():
 
 
 def wall_props():
-    return [lens_boss(), lens()] + screen() + portraits()
+    return [lens_boss(), lens(), lens_ring()] + screen() + portraits()
 
 
 hx, hy = C.up_hole(TABLE_AT)
@@ -221,7 +258,7 @@ LED_COUNT = 2
 
 @model
 def obscura_01_lens_port():
-    return bd.Compound(children=[lens_boss(), lens()])
+    return bd.Compound(children=[lens_boss(), lens(), lens_ring()])
 
 
 @model

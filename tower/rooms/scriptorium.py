@@ -67,12 +67,38 @@ def _cup(x, y, z):
 
 
 # ---- candelabrum ------------------------------------------------------------------------------
+# Wax that ran over each cup's lip: (cup index, angle°, length mm). Uneven on purpose: candles burn unevenly.
+DRIPS = [(0, 20, 2.4), (0, 145, 1.4), (0, 250, 2.0), (1, 60, 1.8), (1, 200, 2.5), (1, 310, 1.1),
+         (2, 95, 2.2), (2, 170, 1.3), (2, 330, 2.6)]
+DRIP_R = 0.5                                   # Ø1.0 bead: above the 0.8 feature floor
+CUPS = [(0.0, 0.0, 30.0), (0.0, -9.0, 31.5), (0.0, 9.0, 31.5)]
+
+
+def _drips_local():
+    r, h = CUP[0], CUP[1]
+    out = []
+    for i, ang, L in DRIPS:
+        x, y, z = CUPS[i]
+        top = z + h - 0.05
+        rr = r - DRIP_R + 0.15                  # sunk 0.15 into the cup wall so it fuses
+        d = bd.Cylinder(DRIP_R, L, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MAX)).moved(bd.Location((rr, 0, top)))
+        d += bd.Cone(DRIP_R, 0.05, 0.6, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MAX)).moved(bd.Location((rr, 0, top - L)))  # the bead tapers: 40° underside
+        d += bd.Sphere(DRIP_R * 1.15).moved(bd.Location((rr, 0, top - L + 0.2)))
+        out.append(d.rotate(bd.Axis.Z, ang).moved(bd.Location((x, y, 0))))
+    return out
+
+
+def wax_drips():
+    loc = C.at(*CANDELABRUM_AT, C.TOP, face="in")
+    return [loc * d for d in _drips_local()]
+
+
 def _candelabrum_local():
     body = bd.chamfer(bd.Cylinder(6, 2, align=C.Z).edges().group_by(bd.Axis.Z)[-1], 0.8)
     body += bd.Cylinder(1.8, 30, align=C.Z).moved(bd.Location((0, 0, 1.5)))
     body += bd.Cylinder(2.6, 1.2, align=C.Z).moved(bd.Location((0, 0, 14)))        # a knop halfway up
     pockets, paths = [], []
-    cups = [(0.0, 0.0, 30.0), (0.0, -9.0, 31.5), (0.0, 9.0, 31.5)]
+    cups = CUPS
     for x, y, z in cups[1:]:
         L = math.hypot(y, 9.0)
         arm = bd.Box(3.2, 3.2, L + 2, align=C.Z).rotate(bd.Axis.X, math.degrees(math.atan2(-y, 9.0)))
@@ -81,6 +107,8 @@ def _candelabrum_local():
         c, pk = _cup(x, y, z)
         body += c
         pockets.append(pk)
+    body = body.fuse(*_drips_local())
+    for x, y, z in cups:
         top = (x, y, z + CUP[1] - CUP[3])
         paths.append([(x, y, z + CUP[1] - 1.0), top] + ([(0.0, 0.0, 22.0)] if y else []) + [(0.0, 0.0, -C.TOP)])
     chans = [_chan((0, 0, -1), (0, 0, 31))] + [_chan((0, y, z + CUP[1] - CUP[3]), (0, 0, 22.0)) for x, y, z in cups[1:]]
@@ -183,7 +211,22 @@ def _deg(mm, r=110.0):
     return math.degrees(mm / r)
 
 
-def shelf_run(key):
+BAND = (0.5, 0.6)                    # spine-band groove depth, height: each band reads as a raised cord between two grooves
+
+
+def _spine_bands(a, w, z0, z1, j):
+    """Grooves across one spine. Tall folios get three cords, small books two; positions vary with the book."""
+    n = 3 if z1 - z0 > 16 else 2
+    cuts = []
+    for k in range(n):
+        f = (k + 1) / (n + 1) + (0.04 if j % 2 else -0.03)
+        zc = z0 + f * (z1 - z0)
+        for dz in (-0.55, 0.55):
+            cuts.append(C.band(R_BOOK - 0.2, R_BOOK + BAND[0], a - 0.05, a + _deg(w) + 0.05, zc + dz - BAND[1] / 2, zc + dz + BAND[1] / 2))
+    return cuts
+
+
+def shelf_run(key, bands=True):
     run = RUNS[key]
     a0, a1 = run["a"]
     zs = [C.TOP + z for z in run["shelves"]]
@@ -201,7 +244,11 @@ def shelf_run(key):
             if a + _deg(w) > a1 - post - _deg(BOOK_GAP):
                 break
             if slot not in run["gaps"].get(i, ()):
-                books.append(C.band(R_BOOK, R_BACK, a, a + _deg(w), z_lo + 2, z_lo + 2 + gap_h - BOOK_DROP[j % len(BOOK_DROP)]))
+                zt = z_lo + 2 + gap_h - BOOK_DROP[j % len(BOOK_DROP)]
+                bk = C.band(R_BOOK, R_BACK, a, a + _deg(w), z_lo + 2, zt)
+                if bands:
+                    bk -= bd.Compound(children=_spine_bands(a, w, z_lo + 2, zt, j))
+                books.append(bk)
             a += _deg(w + BOOK_GAP)
             j, slot = j + 1, slot + 1
     body = body.fuse(*books)
