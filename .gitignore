@@ -1,0 +1,8 @@
+node_modules/
+.printkit_cache/
+__pycache__/
+.superpowers/
+fea/**/out/
+renders/hero/turntable/
+renders/scenes/*_draft.png
+renders/scenes/tower_film_fine.glb
