@@ -35,11 +35,12 @@ def lin(hexs):
 
 # ---- palettes: (base, wash, drybrush edge, stain) -------------------------------------------------------
 STONE = {
-    0: ("#4a4238", "#100d0a", "#8f826d", "#36452a"),    # dungeon: soot brown, damp green
-    1: ("#6c7880", "#18222c", "#bccad0", "#466a76"),    # hall of echoes: cold blue-grey
-    2: ("#a98a58", "#36230f", "#e2cc9c", "#7a5a33"),    # scriptorium: ochre plaster
-    3: ("#5c5366", "#1a1420", "#a297aa", "#3a2c48"),    # camera obscura: dusk violet
-    4: ("#b5a27f", "#463b2a", "#eee2c6", "#66753f"),    # battlements: sandstone, moss
+    # Colours come from the script's chapters and from real pigments, not a teal-and-orange grade.
+    0: ("#3d3a33", "#0c0b08", "#7a7563", "#3f5244"),    # dungeon (the first piece): soot, green-black damp, verdigris
+    1: ("#5b615c", "#121614", "#a3aaa2", "#6b7560"),    # hall of echoes (ch.1 AI): pewter and grey lichen, quick and silver
+    2: ("#b8a888", "#3b2c1c", "#e6dcc4", "#8a6a48"),    # scriptorium (ch.2 literature): limewash, vellum, oak-gall stains
+    3: ("#4e3440", "#170d12", "#8f6f7a", "#2c1d24"),    # camera obscura (ch.3 photo/film): mulberry darkroom plaster
+    4: ("#b9a582", "#4a4232", "#e6dccb", "#8b8a5c"),    # battlements (ch.4 missing piece): honey limestone, grey lichen
     "out": ("#3e3d3b", "#101010", "#7c7972", "#56604a"),  # outer wall: charcoal, lichen
 }
 WOOD = {
@@ -126,13 +127,61 @@ def wash_and_edge(nt, col, wash, edge, ao_dist=0.004, edge_r=0.0007, edge_amt=0.
     return mix_rgb(nt, brush, col, lin(edge)), bev.outputs["Normal"]
 
 
-def stone_colour(nt, pal):
+def mm_coords(nt, scale=1.0):
+    """World position in millimetres (times scale): textures keep their size whatever the object."""
+    geo = node(nt, "ShaderNodeNewGeometry")
+    v = node(nt, "ShaderNodeVectorMath", operation="SCALE")
+    link(nt, geo.outputs["Position"], v.inputs[0])
+    v.inputs["Scale"].default_value = 1000.0 * scale
+    return v.outputs[0]
+
+
+def cracks(nt, cell_mm=11.0, width=0.035):
+    """Hairline cracks: Voronoi cell edges, warped by noise so they wander like real ones."""
+    warp = node(nt, "ShaderNodeVectorMath", operation="ADD")
+    link(nt, mm_coords(nt, 1.0 / cell_mm), warp.inputs[0])
+    n = node(nt, "ShaderNodeTexNoise", noise_dimensions="3D")
+    n.inputs["Scale"].default_value = 0.35
+    n.inputs["Detail"].default_value = 3.0
+    link(nt, mm_coords(nt), n.inputs["Vector"])
+    sc = node(nt, "ShaderNodeVectorMath", operation="SCALE")
+    link(nt, n.outputs["Color"], sc.inputs[0])
+    sc.inputs["Scale"].default_value = 0.9
+    link(nt, sc.outputs[0], warp.inputs[1])
+    v = node(nt, "ShaderNodeTexVoronoi", feature="DISTANCE_TO_EDGE")
+    v.inputs["Scale"].default_value = 1.0
+    link(nt, warp.outputs[0], v.inputs["Vector"])
+    line = math_op(nt, "LESS_THAN", v.outputs["Distance"], width * 0.55)
+    keep = math_op(nt, "GREATER_THAN", noise(nt, 0.08, 2.0, 0.5, mm_coords(nt)), 0.6)     # only some cells crack
+    return math_op(nt, "MULTIPLY", line, keep)
+
+
+def grime(nt, floor_mm, reach=14.0):
+    """Dirt creeping up the foot of a wall: 1 at the floor, 0 by `reach` mm above it, ragged."""
+    sep = node(nt, "ShaderNodeSeparateXYZ")
+    link(nt, mm_coords(nt), sep.inputs[0])
+    h = math_op(nt, "SUBTRACT", sep.outputs["Z"], floor_mm)
+    h = math_op(nt, "ADD", h, math_op(nt, "MULTIPLY", noise(nt, 0.25, 4.0, 0.6, mm_coords(nt)), 8.0))
+    return math_op(nt, "MAXIMUM", math_op(nt, "SUBTRACT", 1.0, math_op(nt, "DIVIDE", h, reach)), 0.0)
+
+
+def stone_colour(nt, pal, floor_mm=None, edge_amt=0.8):
     base, wash, edge, stain = pal
     b = lin(base)
     var = ramp(nt, noise(nt, 70.0, 4.0), [(0.3, tuple(x * 0.82 for x in b[:3]) + (1,)), (0.7, tuple(min(1, x * 1.18) for x in b[:3]) + (1,))])
+    # per-block shift: each cut stone a slightly different batch of paint
+    blk = node(nt, "ShaderNodeTexVoronoi", feature="F1")
+    blk.inputs["Scale"].default_value = 1.0
+    link(nt, mm_coords(nt, 1 / 9.0), blk.inputs["Vector"])
+    bw = node(nt, "ShaderNodeRGBToBW")
+    link(nt, blk.outputs["Color"], bw.inputs[0])
+    var = mix_rgb(nt, math_op(nt, "MULTIPLY", bw.outputs[0], 0.35), var, lin(edge), "OVERLAY")
     st = math_op(nt, "MULTIPLY", math_op(nt, "MAXIMUM", math_op(nt, "SUBTRACT", noise(nt, 9.0, 3.0), 0.52), 0.0), 3.0)
     var = mix_rgb(nt, st, var, lin(stain))
-    return wash_and_edge(nt, var, wash, edge)
+    var = mix_rgb(nt, math_op(nt, "MULTIPLY", cracks(nt), 0.6), var, lin(wash))
+    if floor_mm is not None:
+        var = mix_rgb(nt, math_op(nt, "MULTIPLY", grime(nt, floor_mm), 0.7), var, lin(wash))
+    return wash_and_edge(nt, var, wash, edge, edge_amt=edge_amt)
 
 
 def new_mat(name):
@@ -164,8 +213,8 @@ def mat_stone(room):
 def mat_wall(room):
     """Inner face in the room's colour, outer face charcoal: one tower from outside."""
     m, nt, bsdf = new_mat(f"wall_{room}")
-    inner, n = stone_colour(nt, STONE[room])
-    outer, _ = stone_colour(nt, STONE["out"])
+    inner, n = stone_colour(nt, STONE[room], floor_mm=FLOOR_Z[room] + 11, edge_amt=0.45 if room == 1 else 0.8)
+    outer, _ = stone_colour(nt, STONE["out"], floor_mm=0.0)
     geo = node(nt, "ShaderNodeNewGeometry")
     sep = node(nt, "ShaderNodeSeparateXYZ")
     link(nt, geo.outputs["Position"], sep.inputs[0])
@@ -245,6 +294,159 @@ def mat_books():
     return m
 
 
+# ---- floors: every room is paved differently -------------------------------------------------------------
+def up_mask(nt):
+    """1 on faces that look up (the walking surface), 0 on sides and undersides."""
+    geo = node(nt, "ShaderNodeNewGeometry")
+    sep = node(nt, "ShaderNodeSeparateXYZ")
+    link(nt, geo.outputs["Normal"], sep.inputs[0])
+    return math_op(nt, "GREATER_THAN", sep.outputs["Z"], 0.85)
+
+
+def floor_dungeon(nt):
+    """Uneven flagstones, each its own dark stone, mud and old straw packed in the joints, wet patches."""
+    v = node(nt, "ShaderNodeTexVoronoi", feature="DISTANCE_TO_EDGE")
+    v.inputs["Scale"].default_value = 1.0
+    v.inputs["Randomness"].default_value = 0.85
+    link(nt, mm_coords(nt, 1 / 13.0), v.inputs["Vector"])
+    c = node(nt, "ShaderNodeTexVoronoi", feature="F1")
+    c.inputs["Scale"].default_value = 1.0
+    c.inputs["Randomness"].default_value = 0.85
+    link(nt, mm_coords(nt, 1 / 13.0), c.inputs["Vector"])
+    bw = node(nt, "ShaderNodeRGBToBW")
+    link(nt, c.outputs["Color"], bw.inputs[0])
+    stone = ramp(nt, bw.outputs[0], [(0.0, lin("#2a241e")), (0.5, lin("#4a4036")), (1.0, lin("#5d5244"))])
+    stone = mix_rgb(nt, math_op(nt, "MULTIPLY", noise(nt, 0.6, 6.0, 0.65, mm_coords(nt)), 0.5), stone, lin("#1a1612"), "MULTIPLY")
+    joint = math_op(nt, "LESS_THAN", v.outputs["Distance"], 0.06)
+    straw = math_op(nt, "GREATER_THAN", noise(nt, 0.9, 3.0, 0.5, mm_coords(nt)), 0.62)
+    jcol = mix_rgb(nt, straw, lin("#1d2216"), lin("#6b5a2e"))
+    col = mix_rgb(nt, joint, stone, jcol)
+    wet = math_op(nt, "GREATER_THAN", noise(nt, 0.05, 3.0, 0.5, mm_coords(nt)), 0.58)
+    rough = math_op(nt, "SUBTRACT", 0.9, math_op(nt, "MULTIPLY", wet, 0.7))
+    height = math_op(nt, "SUBTRACT", 1.0, joint)
+    return col, rough, height
+
+
+def floor_hall(nt):
+    """Polished black slate in rings round the spindle, pale inlaid rune lines, spokes every 30 degrees."""
+    co = mm_coords(nt)
+    sep = node(nt, "ShaderNodeSeparateXYZ")
+    link(nt, co, sep.inputs[0])
+    r = math_op(nt, "SQRT", math_op(nt, "ADD", math_op(nt, "POWER", sep.outputs["X"], 2.0), math_op(nt, "POWER", sep.outputs["Y"], 2.0)))
+    ring = math_op(nt, "LESS_THAN", math_op(nt, "PINGPONG", r, 9.0), 0.35)
+    ang = math_op(nt, "ARCTAN2", sep.outputs["Y"], sep.outputs["X"])
+    spoke = math_op(nt, "LESS_THAN", math_op(nt, "MULTIPLY", math_op(nt, "ABSOLUTE", math_op(nt, "SINE", math_op(nt, "MULTIPLY", ang, 6.0))), r), 0.4)
+    inlay = math_op(nt, "MINIMUM", math_op(nt, "ADD", ring, spoke), 1.0)
+    slate = ramp(nt, noise(nt, 0.15, 8.0, 0.7, co), [(0.3, lin("#14191d")), (0.7, lin("#26303a"))])
+    col = mix_rgb(nt, inlay, slate, lin("#c9ccc4"))
+    rough = math_op(nt, "ADD", 0.18, math_op(nt, "MULTIPLY", inlay, 0.5))
+    return col, rough, math_op(nt, "SUBTRACT", 1.0, inlay)
+
+
+def floor_scriptorium(nt):
+    """Oak boards with their own grain and tone, and a red-and-ochre woven rug under the lectern."""
+    co = mm_coords(nt)
+    br = node(nt, "ShaderNodeTexBrick")
+    br.inputs["Scale"].default_value = 1.0
+    br.inputs["Brick Width"].default_value = 40.0
+    br.inputs["Row Height"].default_value = 7.0
+    br.inputs["Mortar Size"].default_value = 0.25
+    br.inputs["Color1"].default_value = lin("#5a3a20")
+    br.inputs["Color2"].default_value = lin("#3e2614")
+    br.inputs["Mortar"].default_value = lin("#120a04")
+    br.inputs["Bias"].default_value = 0.0
+    link(nt, co, br.inputs["Vector"])
+    w = node(nt, "ShaderNodeTexWave", wave_type="BANDS", bands_direction="X")
+    w.inputs["Scale"].default_value = 0.05
+    w.inputs["Distortion"].default_value = 6.0
+    w.inputs["Detail"].default_value = 4.0
+    link(nt, co, w.inputs["Vector"])
+    wood = mix_rgb(nt, math_op(nt, "MULTIPLY", w.outputs["Fac"], 0.5), br.outputs["Color"], lin("#8a6038"), "OVERLAY")
+    # the rug: a 46 x 30 mm rectangle in front of the lectern
+    sep = node(nt, "ShaderNodeSeparateXYZ")
+    link(nt, co, sep.inputs[0])
+    dx = math_op(nt, "ABSOLUTE", math_op(nt, "SUBTRACT", sep.outputs["X"], -62.0))
+    dy = math_op(nt, "ABSOLUTE", math_op(nt, "SUBTRACT", sep.outputs["Y"], 4.0))
+    inside = math_op(nt, "MULTIPLY", math_op(nt, "LESS_THAN", dx, 15.0), math_op(nt, "LESS_THAN", dy, 23.0))
+    border = math_op(nt, "MULTIPLY", inside, math_op(nt, "GREATER_THAN", math_op(nt, "MAXIMUM", math_op(nt, "SUBTRACT", dx, 12.0), math_op(nt, "SUBTRACT", dy, 20.0)), 0.0))
+    diamonds = math_op(nt, "LESS_THAN", math_op(nt, "ADD", math_op(nt, "PINGPONG", dx, 4.0), math_op(nt, "PINGPONG", dy, 4.0)), 2.2)
+    field = mix_rgb(nt, diamonds, lin("#7a2a1e"), lin("#b6973f"))   # madder and weld, the dyes a real rug of the period used
+    rug = mix_rgb(nt, border, field, lin("#22201c"))   # oak-gall black border
+    rug = mix_rgb(nt, math_op(nt, "MULTIPLY", noise(nt, 2.5, 2.0, 0.5, co), 0.4), rug, lin("#2a1810"), "MULTIPLY")   # worn
+    col = mix_rgb(nt, inside, wood, rug)
+    rough = math_op(nt, "ADD", 0.55, math_op(nt, "MULTIPLY", inside, 0.4))
+    return col, rough, math_op(nt, "SUBTRACT", 1.0, br.outputs["Fac"])
+
+
+def floor_obscura(nt):
+    """Black and cream marble chequer, veined, a parlour floor for the picture room."""
+    co = mm_coords(nt)
+    ck = node(nt, "ShaderNodeTexChecker")
+    ck.inputs["Scale"].default_value = 1.0 / 9.0
+    ck.inputs["Color1"].default_value = lin("#d9cfbb")
+    ck.inputs["Color2"].default_value = lin("#1c1418")
+    link(nt, co, ck.inputs["Vector"])
+    vein = node(nt, "ShaderNodeTexWave", wave_type="BANDS", bands_direction="DIAGONAL")
+    vein.inputs["Scale"].default_value = 0.08
+    vein.inputs["Distortion"].default_value = 18.0
+    vein.inputs["Detail"].default_value = 6.0
+    link(nt, co, vein.inputs["Vector"])
+    v = math_op(nt, "LESS_THAN", vein.outputs["Fac"], 0.06)
+    col = mix_rgb(nt, math_op(nt, "MULTIPLY", v, 0.6), ck.outputs["Color"], lin("#6f6578"))
+    rough = math_op(nt, "ADD", 0.22, math_op(nt, "MULTIPLY", noise(nt, 0.3, 3.0, 0.5, co), 0.15))
+    return col, rough, ck.outputs["Fac"]
+
+
+def floor_battlements(nt):
+    """Big sandstone pavers, sun-bleached, moss and grit in every joint."""
+    co = mm_coords(nt)
+    br = node(nt, "ShaderNodeTexBrick")
+    br.inputs["Scale"].default_value = 1.0
+    br.inputs["Brick Width"].default_value = 18.0
+    br.inputs["Row Height"].default_value = 12.0
+    br.inputs["Mortar Size"].default_value = 0.6
+    br.inputs["Color1"].default_value = lin("#c9b48c")
+    br.inputs["Color2"].default_value = lin("#a8936d")
+    br.inputs["Mortar"].default_value = lin("#4d5a2a")
+    link(nt, co, br.inputs["Vector"])
+    col = mix_rgb(nt, math_op(nt, "MULTIPLY", noise(nt, 0.4, 6.0, 0.65, co), 0.45), br.outputs["Color"], lin("#6e5c40"), "MULTIPLY")
+    moss = math_op(nt, "MULTIPLY", math_op(nt, "GREATER_THAN", noise(nt, 0.12, 4.0, 0.6, co), 0.6), 0.8)
+    col = mix_rgb(nt, moss, col, lin("#5d6638"))
+    # a few rosettes of orange wall-lichen, the one warm accent on a grey morning
+    dots = node(nt, "ShaderNodeTexVoronoi", feature="F1")
+    dots.inputs["Scale"].default_value = 1.0
+    link(nt, mm_coords(nt, 1 / 6.0), dots.inputs["Vector"])
+    lich = math_op(nt, "MULTIPLY", math_op(nt, "LESS_THAN", dots.outputs["Distance"], 0.18),
+                   math_op(nt, "GREATER_THAN", noise(nt, 0.05, 2.0, 0.5, co), 0.62))
+    col = mix_rgb(nt, lich, col, lin("#c98a2c"))
+    return col, 0.85, math_op(nt, "SUBTRACT", 1.0, br.outputs["Fac"])
+
+
+FLOORS = {0: floor_dungeon, 1: floor_hall, 2: floor_scriptorium, 3: floor_obscura, 4: floor_battlements}
+
+
+def mat_floor(room):
+    """A disc (or the cellar): its own room's paving on top, the room's stone on the edges."""
+    m, nt, bsdf = new_mat(f"floor_{room}")
+    side, n = stone_colour(nt, STONE[room])
+    top, rough, height = FLOORS[room](nt)
+    top, _ = wash_and_edge(nt, top, STONE[room][1], STONE[room][2], edge_amt=0.25, wash_amt=0.7)
+    up = up_mask(nt)
+    link(nt, mix_rgb(nt, up, side, top), bsdf.inputs["Base Color"])
+    rmix = node(nt, "ShaderNodeMix", data_type="FLOAT")
+    link(nt, up, rmix.inputs["Factor"])
+    rmix.inputs["A"].default_value = 0.88
+    link(nt, rough, rmix.inputs["B"])
+    link(nt, rmix.outputs["Result"], bsdf.inputs["Roughness"])
+    b = node(nt, "ShaderNodeBump")
+    b.inputs["Strength"].default_value = 0.6
+    b.inputs["Distance"].default_value = 0.0003
+    link(nt, math_op(nt, "ADD", math_op(nt, "MULTIPLY", height, up), math_op(nt, "MULTIPLY", noise(nt, 2.0, 8.0, 0.7, mm_coords(nt)), 0.15)), b.inputs["Height"])
+    link(nt, n, b.inputs["Normal"])
+    link(nt, b.outputs["Normal"], bsdf.inputs["Normal"])
+    return m
+
+
 def assign(model):
     mats = {r: mat_stone(r) for r in (0, 1, 2, 3, 4)}
     walls = {r: mat_wall(r) for r in (1, 2, 3, 4)}
@@ -254,13 +456,14 @@ def assign(model):
     brass = mat_plain("brass", "#a37a35", rough=0.35, metal=1.0)
     parchment = mat_plain("parchment", "#d9c8a0", rough=0.85)
     linen = mat_plain("linen", "#d8cdb2", rough=0.95)
-    pool = mat_plain("pool", "#3fd0d8", rough=0.05, emit="#38d6e0", strength=6.0, transmission=0.4)
-    lens = mat_plain("lens", "#f0b050", rough=0.05, emit="#ffae3a", strength=8.0, transmission=0.6)
-    flame = mat_plain("flame", "#ff7a1a", rough=0.5, emit="#ff6a10", strength=25.0)
+    pool = mat_plain("pool", "#9fc9b8", rough=0.05, emit="#cfe8dc", strength=4.0, transmission=0.4)     # pale celadon, not neon
+    lens = mat_plain("lens", "#e8e2d4", rough=0.05, emit="#fff3e0", strength=8.0, transmission=0.6)      # daylight coming in
+    flame = mat_plain("flame", "#ffb060", rough=0.5, emit="#ffa850", strength=25.0)
     hidden = mat_plain("hidden", "#2a2c30", rough=0.6)
     steel = mat_plain("steel", "#8d9196", rough=0.3, metal=1.0)
     books = mat_books()
     collar = mat_stone(1)
+    floors = {r: mat_floor(r) for r in FLOORS}
 
     def pick(path):
         group, _, label = path.partition("/")
@@ -268,6 +471,10 @@ def assign(model):
         room = 0 if group == "dungeon" else int(group.split()[-1]) if group.split()[-1].isdigit() else None
         if label.startswith("wall"):
             return walls[room]
+        if label == "cellar":
+            return floors[0]
+        if label.endswith(" disc") and room in floors:
+            return floors[room]
         if label in ("hub", "608 bearing"):
             return hidden
         if label == "spindle" or group == "spindle":
@@ -308,8 +515,15 @@ def assign(model):
             continue
         path = o.name if "/" in o.name else (o.parent.name.split(".")[0] + "/" + o.name if o.parent else o.name)
         m = pick(path)
-        o.data.materials.clear()
-        o.data.materials.append(m)
+        if path.split("/")[-1].split(".")[0] == "collar":      # the column in a room takes that room's stone
+            zs = [(o.matrix_world @ Vector(c)).z * 1000 for c in o.bound_box]
+            mid = (min(zs) + max(zs)) / 2
+            m = mats[max(r for r, z in FLOOR_Z.items() if z <= mid)]
+        if not o.data.materials:
+            o.data.materials.append(m)
+        for slot in o.material_slots:     # per object: shared meshes (the three collars are one mesh) can differ
+            slot.link = "OBJECT"
+            slot.material = m
 
 
 # ---- the set ----------------------------------------------------------------------------------------------
@@ -392,12 +606,14 @@ def empty(at):
 
 
 # ---- each scene: camera, light, mood -----------------------------------------------------------------------
-def room_cam(room, lens, fstop, back, dz=0.0, az=-25.0, look_dz=0.0):
+def room_cam(room, lens, fstop, back, dz=0.0, az=-25.0, look_dz=0.0, at=None):
     """Aim at the room's own lights (its furniture sits around them), from the open front at azimuth az
     (degrees from straight-on -Y; positive swings to +X), so the spindle stands to one side, not mid-frame."""
     pts = [l["at"] for l in LEDS if l["room"] == room]
     cx = sum(p[0] for p in pts) / len(pts) * MM * 0.6
     cy = sum(p[1] for p in pts) / len(pts) * MM * 0.6
+    if at is not None:
+        cx, cy = at
     z = (FLOOR_Z[room] + (6 if room else 5) + 30) * MM
     target = empty((cx, cy, z + look_dz))
     a = math.radians(az)
@@ -423,7 +639,7 @@ def world(hexs, strength):
 def sky(cam):
     """A painted dusk backdrop flat hung behind the battlements (as it would be on set):
     peach at the horizon, rose, then slate blue overhead, graded by world height."""
-    world("#7488b4", 0.6)
+    world("#c9ccd0", 0.8)
     aim = cam.constraints[0].target.location
     d = (Vector(aim) - cam.location).normalized()
     bpy.ops.mesh.primitive_plane_add(size=1.6, location=Vector(aim) + d * 0.7)
@@ -435,8 +651,8 @@ def sky(cam):
     geo = node(nt, "ShaderNodeNewGeometry")
     sep = node(nt, "ShaderNodeSeparateXYZ")
     link(nt, geo.outputs["Position"], sep.inputs[0])
-    col = ramp(nt, sep.outputs["Z"], [(0.30, lin("#f0b07a")), (0.42, lin("#c4929c")), (0.62, lin("#46608f"))])
-    col = mix_rgb(nt, math_op(nt, "MULTIPLY", noise(nt, 6.0, 5.0, 0.6), 0.25), col, lin("#d8b9a0"))   # brushy clouds
+    col = ramp(nt, sep.outputs["Z"], [(0.30, lin("#e3e0d8")), (0.45, lin("#c4c7c8")), (0.65, lin("#98a3ae"))])
+    col = mix_rgb(nt, math_op(nt, "MULTIPLY", noise(nt, 6.0, 5.0, 0.6), 0.3), col, lin("#eeebe4"))   # brushy cloud
     nt.nodes.remove(bsdf)
     em = node(nt, "ShaderNodeEmission")
     link(nt, col, em.inputs["Color"])
@@ -445,7 +661,7 @@ def sky(cam):
     flat.data.materials.append(m)
 
 
-def haze(z0, z1, density, hexs="#ffffff"):
+def haze(z0, z1, density, hexs="#ffffff", aniso=0.0):
     bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, 0, (z0 + z1) / 2))
     c = bpy.context.object
     c.scale = (0.24, 0.24, z1 - z0)
@@ -455,6 +671,7 @@ def haze(z0, z1, density, hexs="#ffffff"):
     v = node(nt, "ShaderNodeVolumePrincipled")
     v.inputs["Density"].default_value = density
     v.inputs["Color"].default_value = lin(hexs)
+    v.inputs["Anisotropy"].default_value = aniso
     nt.links.new(v.outputs[0], nt.nodes["Material Output"].inputs["Volume"])
     c.data.materials.append(m)
 
@@ -471,63 +688,66 @@ def build(scene_name):
         cam.data.dof.use_dof, cam.data.dof.focus_object, cam.data.dof.aperture_fstop = True, aim, 4.0
         sc.collection.objects.link(cam)
         sc.camera = cam
-        area("key", (0.5, -1.0, 0.55), aim, 40.0, "#ffd9b0", 0.5)
-        area("rim", (-0.4, 0.6, 0.9), aim, 60.0, "#9fb4ff", 0.6)
-        world("#07080b", 1.0)
-        for r, (w, c) in {0: (0.25, "#ff7a2a"), 1: (0.4, "#45e0ea"), 2: (0.12, "#ffb060"), 3: (0.3, "#ffb050"), 4: (0.3, "#ffcf90")}.items():
+        area("key", (0.5, -1.0, 0.55), aim, 40.0, "#ffe6c8", 0.5)
+        area("rim", (-0.4, 0.6, 0.9), aim, 35.0, "#e8e4dc", 0.6)
+        world("#0a0908", 1.0)
+        for r, (w, c) in {0: (0.25, "#ffb070"), 1: (0.4, "#cfeadf"), 2: (0.12, "#ffd49a"), 3: (0.3, "#ffcf9a"), 4: (0.3, "#ffd9a8")}.items():
             leds(r, w, c)
         sc.view_settings.exposure = -1.0
     elif scene_name == "dungeon":
-        room_cam(0, 20.0, 5.6, 0.13, dz=0.0, az=15)   # inside the cellar: the wall shuts out a longer lens
-        leds(0, 0.7, "#ff7a2a")
-        area("door", (0.1, -0.5, 0.06), empty((-0.03, 0.03, 0.02)), 3.0, "#4d5f8f", 0.3)   # cold spill from outside
+        room_cam(0, 70.0, 4.0, 0.50, dz=0.012, az=-3)   # filmable: 24-70 GM II at 50 mm, 0.40 m back, lens axis 45 mm off the table (tower on a 20 mm riser), the cellar opening fills the frame
+        leds(0, 0.7, "#ffb070")
+        area("door", (0.1, -0.5, 0.06), empty((-0.03, 0.03, 0.02)), 2.0, "#b8b4aa", 0.3)   # grey daylight down the cellar stair
         world("#020203", 1.0)
-        haze(0.004, 0.05, 1.0, "#ffd0a0")
+        haze(0.004, 0.05, 1.0, "#d8d2c6")   # smoke, not orange fog
         sc.view_settings.exposure = -0.2
     elif scene_name == "hall":
-        room_cam(1, 40.0, 4.0, 0.34, dz=0.03, az=35, look_dz=-0.012)
-        leds(1, 1.6, "#3be3ef")
-        area("moon", (0.15, -0.35, 0.16), empty((0, 0.05, 0.08)), 1.5, "#8aa4ff", 0.15)
-        world("#03050a", 1.0)
-        sc.view_settings.exposure = -0.4
+        room_cam(1, 50.0, 4.0, 0.40, dz=0.075, az=20, look_dz=-0.02, at=(-0.06, 0.0))   # from the front, over the stair, down onto the inlaid floor
+        leds(1, 6.0, "#cfeadf")
+        area("moon", (-0.25, -0.30, 0.20), empty((-0.04, 0.05, 0.07)), 2.6, "#e4e8ee", 0.10)
+        world("#050606", 1.0)
+        sc.view_settings.exposure = 0.7
     elif scene_name == "scriptorium":
-        room_cam(2, 40.0, 4.0, 0.34, dz=0.02, az=18)
-        leds(2, 0.22, "#ffa24a")
-        area("hearth", (-0.25, -0.2, 0.17), empty((0, 0.05, 0.17)), 1.2, "#ff9a50", 0.3)
-        area("window", (0.25, -0.15, 0.26), empty((-0.05, 0.05, 0.18)), 1.0, "#6f8cff", 0.15)   # blue night through the slit
-        world("#050302", 1.0)
+        room_cam(2, 45.0, 4.0, 0.36, dz=0.05, az=3, look_dz=-0.01)
+        leds(2, 0.25, "#ffd49a")
+        area("hearth", (-0.25, -0.2, 0.17), empty((0, 0.05, 0.17)), 0.8, "#e8d2b0", 0.3)
+        area("window", (0.25, -0.15, 0.26), empty((-0.05, 0.05, 0.18)), 0.9, "#e9e7e2", 0.15)   # overcast daylight through the slit
+        world("#060504", 1.0)
         sc.view_settings.exposure = 0.0
     elif scene_name == "obscura":
-        room_cam(3, 40.0, 4.0, 0.34, dz=0.015, az=10)
+        room_cam(3, 45.0, 4.0, 0.36, dz=0.045, az=9, look_dz=-0.005)
         lens = [x for x in LEDS if x["kind"] == "lens"][0]["at"]
         d = bpy.data.lights.new("beam", "SPOT")
-        d.energy, d.color, d.spot_size, d.spot_blend, d.shadow_soft_size = 60.0, lin("#ffae4a")[:3], math.radians(22), 0.4, 0.001
+        d.energy, d.color, d.spot_size, d.spot_blend, d.shadow_soft_size = 28.0, lin("#fff4e4")[:3], math.radians(10), 0.25, 0.0005
         o = bpy.data.objects.new("beam", d)
-        o.location = tuple(c * MM for c in lens)
+        screen = Vector((0.096, -0.047, 0.278))
+        at = Vector(tuple(c * MM for c in lens))
+        o.location = at + (screen - at).normalized() * 0.014    # just clear of the lens housing, inside the room
         sc.collection.objects.link(o)
-        o.constraints.new("TRACK_TO").target = empty((0.08, -0.06, 0.27))
-        leds(3, 1.0, "#ffb860")
-        area("dusk", (-0.2, -0.4, 0.3), empty((0, 0, 0.26)), 0.8, "#8a6cff", 0.4)
-        world("#06040a", 1.0)
-        haze(0.236, 0.32, 1.5, "#ffe0c0")
-        sc.view_settings.exposure = 0.4
+        o.constraints.new("TRACK_TO").target = empty((0.096, -0.047, 0.278))   # across the room onto the linen screen
+        leds(3, 0.45, "#ffcf9a")
+        area("dusk", (-0.2, -0.4, 0.3), empty((0, 0, 0.26)), 0.12, "#8a3a32", 0.4)   # darkroom safelight
+        world("#060405", 1.0)
+        haze(0.236, 0.32, 1.8, "#eeeae4", aniso=0.35)
+        sc.view_settings.exposure = 0.8
     elif scene_name == "battlements":
         room_cam(4, 35.0, 5.6, 0.36, dz=0.09, az=40, look_dz=-0.01)
         sky(sc.camera)
         sun = bpy.data.lights.new("sun", "SUN")
-        sun.energy, sun.color, sun.angle = 5.0, lin("#ffb26b")[:3], math.radians(1.5)   # late-afternoon, low and gold
+        sun.energy, sun.color, sun.angle = 3.4, lin("#f6f1ea")[:3], math.radians(9.0)   # thin overcast: soft shadows, true colour
         o = bpy.data.objects.new("sun", sun)
-        o.rotation_euler = (math.radians(72), 0.0, math.radians(-55))
+        o.rotation_euler = (math.radians(40), 0.0, math.radians(-35))
         sc.collection.objects.link(o)
-        leds(4, 0.15, "#ffd090")
-        sc.view_settings.exposure = -0.1
+        leds(4, 0.12, "#ffd9a8")
+        sc.view_settings.exposure = -0.45
     else:
         raise SystemExit(f"unknown scene {scene_name}")
 
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
-model = load(ROOT / "renders" / "hero" / "tower_film.glb")
+FINE = HERE / "tower_film_fine.glb"           # exported at --tolerance 0.02 --angle 5 (gitignored, rebuilt by fine_glb.sh)
+model = load(FINE if FINE.exists() else ROOT / "renders" / "hero" / "tower_film.glb")
 assign(model)
 build(SCENE)
 sc.render.engine = "CYCLES"

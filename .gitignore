@@ -5,3 +5,4 @@ __pycache__/
 fea/**/out/
 renders/hero/turntable/
 renders/scenes/*_draft.png
+renders/scenes/tower_film_fine.glb

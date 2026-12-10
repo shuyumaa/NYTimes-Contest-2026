@@ -24,7 +24,7 @@ Brand names are suggestions. Any brand of the same kind works.
 | Cold grey (e.g. Vallejo Neutral Grey 70.992) | Hall of Echoes stone |
 | Warm grey / stone (e.g. Vallejo Stone Grey 70.884) | Battlements and dungeon stone |
 | Blue-grey (e.g. Vallejo Blue Grey 70.943) | Hall of Echoes cool cast |
-| Dark sea blue or teal | Scrying pool depths |
+| Celadon (pale green-grey) and a deep green-black | Scrying pool and its depths |
 | Ochre / yellow ochre | Scriptorium plaster, parchment |
 | Bone / ivory | Parchment pages, candles, highlights |
 | Burnt umber, raw umber | Wood base, grime |
@@ -81,17 +81,29 @@ Brand names are suggestions. Any brand of the same kind works.
 
 ## 3. Each room's palette (and what the renders show)
 
-| Room | Stone | Accent | Light on camera | Feel |
+The colours come from the script's chapters and from real pigments, with no teal-and-orange grade.
+Each room has one hue family and one accent. Its light is what a real source looks like:
+- tallow torches and beeswax candles give a soft gold, not neon orange;
+- moonlight and overcast daylight are near-neutral, not blue.
+
+| Room (chapter) | Stone | Floor | Accent | Light on camera |
 | --- | --- | --- | --- | --- |
-| **Dungeon** (cellar) | Soot black-brown, damp green in the joints | Rust iron, bone-white throne runes | Two torches, orange-red flicker | Close, hot, dirty |
-| **Hall of Echoes** (floor 1) | Cold blue-grey, pale edges | Cyan pool glow, pale rune grooves | Cold moonlight + cyan from below | Still, eerie |
-| **Scriptorium** (floor 2) | Warm ochre plaster over honey stone | Dark oak, red and green book spines, brass | Five candles, warm gold | Cosy, busy |
-| **Camera Obscura** (floor 3) | Dusk violet-grey | Brass lens, cream linen, walnut frames | One amber beam from the lens | Dim, theatrical |
-| **Battlements** (floor 4) | Sun-bleached sandstone | Raw pale timber, moss, a sky-blue edge light | Open daylight from above | Airy, unfinished |
-| **Outside walls** (all) | Charcoal with lighter mortar | Lichen spots near the base | n/a | One tower |
+| **Dungeon** (the first piece) | Soot and green-black damp | Uneven flagstones, mud and old straw in the joints, wet patches | Verdigris iron, bone runes | Two tallow torches, grey daylight down the stair |
+| **Hall of Echoes** (ch. 1, AI) | Pewter with grey lichen | Polished black slate, silver inlaid rings and spokes | The pale celadon pool | The pool, and a neutral moon from the front left |
+| **Scriptorium** (ch. 2, literature) | Limewash and vellum | Oak boards, a madder-and-weld rug with an oak-gall black border | Red and green book spines | Beeswax candles, overcast window light |
+| **Camera Obscura** (ch. 3, photo/film) | Mulberry darkroom plaster | Cream and black marble chequer, veined | A dim red safelight | One neutral daylight beam from the lens onto the linen |
+| **Battlements** (ch. 4, the missing piece) | Honey limestone | Big pavers, moss in the joints, a few orange lichen rosettes | Pale raw timber | Thin overcast morning against a grey painted sky |
+| **Outside walls** (all) | Charcoal, lighter mortar | n/a | Lichen near the base | n/a |
 
 The inner face of each wall section takes its room's colour. The outer face is charcoal all the way up,
-so from outside it reads as one tower.
+so from outside it reads as one tower. Each column between floors is painted in the stone of its room.
+
+**Extra paints for these floors:**
+- Madder red and weld yellow, for the rug.
+- Celadon, which is pale green-grey, for the pool.
+- Mulberry, a violet-brown, for the obscura walls.
+- Orange-yellow for the lichen rosettes.
+- Silver, for the hall's inlay lines.
 
 ### Recipes
 
@@ -110,15 +122,19 @@ The renders in `renders/scenes/` show the tower on a real set, not floating in g
 | --- | --- | --- |
 | Old oak board or a stained pine plank, about 80 × 40 cm | 1 | The tabletop the tower stands on (hero shot) |
 | Plaster/ textured wall: a painted foam board, sponged dark umber over grey | 1 (60 × 90 cm) | Behind the hero shot, out of focus |
-| Dusk backdrop: a 60 × 40 cm card painted peach → rose → slate blue, soft brushy clouds | 1 | Behind the battlements shot |
+| Sky card: 60 × 40 cm, painted bone at the bottom to soft grey-blue at the top, with loose brushy clouds | 1 | Behind the battlements shot |
 | Pillar candles (real or LED flicker), ivory, 2 heights | 2–3 | Warm practicals beside the tower |
 | Black flock or velvet, 1 m | 1 | To kill reflections in the dungeon and obscura shots |
 | Haze in a can (or a cheap fog spray), used sparingly | 1 | The dungeon smoke and the obscura beam |
 
 Every scene has its own light. Copy it from the renders:
-- **Dungeon:** the two torch LEDs only, with a little blue spill from the stair door. Use the 24 mm end, low and close.
-- **Hall of Echoes:** the cyan pool and a cold blue moon from the front left.
-- **Scriptorium:** the candles, a warm hearth light from the left, and a blue window slit on the right.
-- **Camera Obscura:** an amber beam from the lens in light haze, with faint violet ambient.
-- **Battlements:** one low gold "sun" from the back right in front of the dusk card.
-- **Hero:** a warm key from the front right, a blue rim from behind, and the candles on the table.
+- **Dungeon:** the two torch LEDs (warm white, 2700 K), plus a little grey daylight down the stair.
+  - Put the tower on a 20 mm riser.
+  - Shoot at 70 mm from 0.5 m back, with the lens axis 45 mm above the table, so the cellar opening fills the frame. That's easy on the 24-70 GM II.
+- **Hall of Echoes:** the pool LED behind a pale-green filter (or the clear paint), and a neutral 5600 K moon from the front left.
+  - Shoot at 50 mm from 0.4 m, slightly from the right and above, looking down past the low stair steps.
+- **Scriptorium:** the candle LEDs, a soft warm bounce card on the left, and a dim daylight panel through the slit.
+  - Shoot at 45 mm from 0.36 m.
+- **Camera Obscura:** a narrow 5600 K beam (a torch through a straw or a snoot) from the lens onto the linen screen, in light haze. Add a dim red LED for the safelight.
+- **Battlements:** one big soft daylight source (an overcast-sky look) in front of the grey painted card.
+- **Hero:** one warm key from the front right, a neutral back light, and the candles on the table.
