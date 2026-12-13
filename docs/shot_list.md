@@ -34,7 +34,7 @@ Agentic AI: "Having access to answers doesn't mean understanding everything."
 
 | Shot | What | Lens | Aperture | Distance | Riser, lens height | Light | Floors |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1A | The Hall of Echoes, whole room: pillars, inlaid slate, stair (`hall.png`) | 40 mm | f/4 | 0.34 m | 60 mm riser, 236 mm | the pool LED (celadon), a 5600 K soft panel from the front left | film pose |
+| 1A | The Hall of Echoes, through the open quarter: the column over the pool, inlaid slate, stair (`hall.png`) | 35 mm | f/4 | 0.28 m | 60 mm riser, 236 mm | the pool LED (celadon), a 5600 K soft panel from the front left | film pose |
 | 1B | The pool close, the glaze glowing pale green-grey | 70 mm | f/2.8 | 0.32 m | 60 mm riser, 150 mm | the pool LED only | floor 1 at click 2 |
 | 1C | A hand turns floor 1 one click; the stair swings out of line | 35 mm | f/5.6 | 0.50 m | 60 mm riser, 200 mm | as 1A | floor 1, click 2 to 3 |
 
@@ -54,7 +54,7 @@ Photo and film: experience vs knowing (BIHZ Times).
 
 | Shot | What | Lens | Aperture | Distance | Riser, lens height | Light | Floors |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 3A | The Camera Obscura inside the open front: lens port, lantern table, the column (`obscura.png`) | 35 mm | f/5.6 | 0.24 m | 60 mm riser, 358 mm | snooted 5600 K torch through the lens onto the linen, dim red safelight, light haze | film pose |
+| 3A | The Camera Obscura inside the open front: lens port, the dusty beam, the lit linen (`obscura.png`) | 28 mm | f/5.6 | 0.24 m | 60 mm riser, 358 mm | snooted 5600 K torch through the lens onto the linen, dim red safelight, light haze | film pose |
 | 3B | The beam landing on the linen screen | 50 mm | f/4 | 0.30 m | 60 mm riser, 370 mm | the snooted torch only, a puff of haze | floor 3 at click 1 |
 | 3C | A Memory tile in the hand, a real still pressed into its recess | 70 mm | f/4 | 0.35 m | on the table, 200 mm | window daylight | n/a |
 
