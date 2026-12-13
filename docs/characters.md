@@ -18,7 +18,7 @@ fits wherever the game can put it. Everything else here is a suggestion you can 
 | The Faceless Seer | the throne seat, all game | Ø60, one 5 × 2 mm magnet | 140 mm | 62 mm |
 | The Apprentice | a cellar start space, then every floor | Ø32, one 5 × 2 mm magnet | 45 mm | 38 mm |
 | The Blank Piece | beside the tower, then the plinth (or a cellar start space) | Ø32, one 5 × 2 mm magnet | 45 mm | 34 mm |
-| The Echo Wisps | any floor; never the Dungeon | Ø32, one 5 × 2 mm magnet | 26 mm | 30 mm |
+| The Echo Wisps | any floor; never the Dungeon | Ø32, one 5 × 2 mm magnet | 25 mm | 30 mm |
 | The Echo Smith | the Hall, floor 1 | Ø32, one 5 × 2 mm magnet | 52 mm | 38 mm |
 | The Archivist | the Scriptorium, floor 2 | Ø32, one 5 × 2 mm magnet | 50 mm | 34 mm |
 | The Obscura Keeper | the Obscura, floor 3 | Ø32, one 5 × 2 mm magnet | 58 mm | 38 mm |
@@ -508,6 +508,138 @@ come from the lantern, because the lantern is a lamp.
 
 **Steer away from:** fairy wings, glowing eyes, a crystal in the lantern. This is a photographer,
 not a spirit.
+
+---
+
+## Sizes to sculpt to
+
+The portraits say what each figure is. These say how big each part of it is, so you can block a figure
+out at the right size before you sculpt anything. Every height is measured up from the underside of
+the base, the same way the fit table measures. Widths are measured across the body, front view. They
+are a starting point, not a rule. Only the fit table is a rule. Move a shoulder or a hand as you like,
+as long as you stay inside your row.
+
+Two numbers hold for every Ø32 figure. The base is 3 mm thick, with the magnet pocket 5.2 mm across
+and 2.2 mm deep in the middle of the underside. And the smallest thing that survives printing and
+handling is 1.2 mm thick. A finger, a page edge or a strap thinner than that will snap off the
+first time someone picks the figure up.
+
+**The Faceless Seer** (seated, 140 mm, Ø60 base 4 mm thick)
+
+| Point | Height | Width |
+| --- | --- | --- |
+| Top of the base, where the seat recess lets it sit 1.5 mm proud | 4 mm | Ø60 |
+| The sphere's centre, in the lap | 34 mm | sphere Ø24 |
+| Top of the throne arms; the drape must clear them | 17.5 mm (15 mm above the seat) | 62.7 mm between them |
+| The level shoulders, with the hard edge pressing through | 98 mm | 58 mm, wider than a person |
+| The mirror's centre, in the hood | 108 mm | Ø22 disc, dished 1 mm |
+| Top of the hood | 122 mm | 34 mm |
+| The crown hoop, on three 8 mm stalks | 131 mm | hoop Ø40, wire 1.2 mm |
+| The tallest tile | 140 mm | tiles 5 × 6 × 1.2 mm; the star 6 mm |
+
+The fingers are 1.6 mm thick and 9 to 13 mm long, seven to a hand, each a little longer than the one
+before. The crease ridges stand 0.4 mm proud and run 6 to 8 mm apart, like a sheet folded in eighths.
+From the side the body is only 30 mm deep at the shoulders: thin, as if the cloth hangs on a frame.
+
+**The Apprentice** (45 mm, about six heads tall: a person, slightly young)
+
+| Point | Height | Width |
+| --- | --- | --- |
+| Top of the base | 3 mm | Ø32 |
+| The cloak hem, above the knee | 17 mm | 20 mm, the step spreading it |
+| The satchel's bottom corner, behind the hip | 19 mm | satchel 10 × 8 × 4 mm |
+| Belt line | 23 mm | 10 mm |
+| Shoulders | 33 mm | 13 mm |
+| Eye line, looking down at the map | 39 mm | the head 6.5 mm wide |
+| Crown of the head | 45 mm | the head 7 mm tall |
+
+The map is 14 mm wide and 1.2 mm thick, held at chest height with its lower third blank. The pencil
+is 7 mm long and 1.2 mm thick, its hand 4 mm out from the chest. The stride puts the two feet 9 mm
+apart, front to back. Push the brow 0.3 mm further than looks right: the face is 5 mm high.
+
+**The Blank Piece** (45 mm, a pawn the carver stopped on)
+
+| Point | Height | Width |
+| --- | --- | --- |
+| Top of the base | 3 mm | Ø32, with the pencil line 1 mm up |
+| Widest part of the body | 8 mm | 24 mm |
+| The neck | 30 mm | 11 mm |
+| Widest part of the head | 37 mm | 16 mm |
+| The flat top facet | 45 mm | 12 mm across |
+
+The facets are 6 to 10 mm wide. No two meet at the same angle. Chisel marks run across them 0.3 mm
+deep and 1.5 mm apart. Break the joint between body and head a little off centre, so it looks carved
+by hand rather than turned.
+
+**The Echo Wisps** (four, 25 mm each)
+
+| Point | Height | Width |
+| --- | --- | --- |
+| Top of the base | 3 mm | Ø32 |
+| The hem, where the hood flares | 6 mm | 18 mm |
+| The hood opening's centre | 15 mm | opening 7 mm, mirror Ø3.5 |
+| The tip | 25 mm | leaning 5°, 9°, 12° and 16° |
+
+At 16° the tip moves 6 mm off centre, well inside the 30 mm limit. Lean each one in a different
+direction from its base's magnet dot, so a row of four never lines up.
+
+**The Echo Smith** (52 mm with the hammer up, crouched)
+
+| Point | Height | Width |
+| --- | --- | --- |
+| Top of the base | 3 mm | Ø32 |
+| Knees, bent | 13 mm | feet 14 mm apart, side to side |
+| Bottom of the apron | 16 mm | 22 mm |
+| Shoulders, the widest part | 34 mm | 24 mm |
+| Eye line, tilted down to the work | 39 mm | the head 8 mm wide |
+| The mask, pushed up | 44 mm | 9 mm, 1.2 mm thick |
+| The hammer head, drawn back | 47 to 52 mm | glass block 6 × 6 × 9 mm, two straps 1.2 mm |
+
+The hammer handle is 2 mm thick and 14 mm long. Its head may hang over the back of the base by
+3 mm, no more: that keeps it inside the 38 mm limit and clear of the stair. The left hand rests 22 mm
+up on an imaginary rim, holding a tile 5 × 6 mm with its cut strokes 0.4 mm deep.
+
+**The Archivist** (50 mm, stooped)
+
+| Point | Height | Width |
+| --- | --- | --- |
+| Top of the base | 3 mm | Ø32 |
+| The robe hem, touching the base | 4 mm | 18 mm |
+| The chained book, held close | 33 mm | open 12 × 9 mm, 2 mm thick |
+| Shoulders, rounded forward | 38 mm | 14 mm |
+| The bowed head, eye line | 44 mm | 6.5 mm |
+| The lenses pushed up on the crown | 50 mm | two rims Ø3, wire 1.2 mm |
+
+The stoop moves the head 7 mm in front of the base centre. Keep the book's spine and the head on the
+same side, or the figure tips. The chain's links are 2 mm long in 1.2 mm wire. The page tiles
+overlap downwards, each 1.2 mm thick and 4 × 5 mm.
+
+**The Obscura Keeper** (55 mm standing, 58 mm with the lantern raised)
+
+| Point | Height | Width |
+| --- | --- | --- |
+| Top of the base | 3 mm | Ø32 |
+| The coat hem | 9 mm | 17 mm |
+| The folded wings' lower tips, behind | 14 mm | wings 30 × 14 mm, 1.6 mm thick, banded like iris blades |
+| The lantern, held at arm's length | 30 mm (raised: 49 mm) | 7 × 7 × 10 mm, centre at most 15 mm from the base centre |
+| Shoulders | 40 mm | 15 mm |
+| The hood, pulled forward | 55 mm | 10 mm |
+| The raised lantern's ring | 58 mm | ring Ø4, 1.2 mm |
+
+The palm-forward hand is 4 mm across and stands 6 mm in front of the chest. The tray of prints at
+the hip is 8 × 6 mm with one blank print on top. Key the wings on D-shaped pegs 2 mm across, so each
+one goes on at one angle only.
+
+**When a figure is modelled,** check it before you print the good one:
+
+```bash
+python3 minis/fit_check.py "The Apprentice" minis/apprentice/apprentice.stl
+```
+
+It reads the figure's row from the fit table above and measures your file against it: the base
+diameter, the height, the widest reach from the base centre at any height (a hammer or lantern held
+out counts), and whether the magnet pocket is there. It prints PASS or FAIL for each, with the
+measured number. Export in millimetres, standing upright, base flat.
 
 ---
 
