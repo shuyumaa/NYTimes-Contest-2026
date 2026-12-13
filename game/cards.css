@@ -1,0 +1,117 @@
+/* The Tower of 2026: card faces and backs. Each deck is a painted room; see DESIGN_NOTES.md. */
+@font-face { font-family: "Fell"; src: url("fonts/IMFeENrm28P.ttf"); }
+@font-face { font-family: "Fell"; font-style: italic; src: url("fonts/IMFeENit28P.ttf"); }
+@font-face { font-family: "Fell Primer"; src: url("fonts/IMFeGPrm28P.ttf"); }
+@font-face { font-family: "Fell Primer"; font-style: italic; src: url("fonts/IMFeGPit28P.ttf"); }
+
+:root {
+  --pewter: #5b615c; --pewter-deep: #2e3433; --pewter-ink: #dfe2dc; --celadon: #9dbcab;
+  --vellum: #e6dcc4; --gall: #2b2118; --weld: #a8832a;
+  --mulberry: #4e3440; --darkroom: #1f1419; --bone: #e9e0cc; --safelight: #8a3a32;
+  --soot: #2b2925; --tallow: #d8c9a3; --verdigris: #5d7a68;
+  --umber: #2f2a20; --limestone: #d9d3c4;
+}
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: #8c877c; }
+body { font-family: "Fell", serif; font-variant-numeric: oldstyle-nums; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+::selection { background: var(--weld); color: var(--gall); }
+
+/* ---- the A4 sheet: 3 × 3 cards, bleed round the block, crop marks in the margin ---- */
+.sheet { width: 210mm; height: 297mm; position: relative; background: #fbfaf6; margin: 0 auto 8mm; break-after: page; overflow: hidden; }
+.block { position: absolute; left: 7.5mm; top: 13.5mm; width: 195mm; height: 270mm; padding: 3mm;
+         display: grid; grid-template-columns: repeat(3, 63mm); grid-template-rows: repeat(3, 88mm); }
+.sheet.answer .block { background: var(--pewter); }
+.sheet.page .block { background: var(--vellum); }
+.sheet.moment .block { background: var(--mulberry); }
+.sheet.seer .block { background: var(--soot); }
+.mark { position: absolute; display: block; background: var(--umber); }
+.mark.v { width: 0.2mm; height: 6mm; margin-left: -0.1mm; }
+.mark.h { height: 0.2mm; width: 6mm; margin-top: -0.1mm; }
+@media print { html { background: none; } .sheet { margin: 0; } }
+
+.card { width: 63mm; height: 88mm; position: relative; overflow: hidden; display: flex; flex-direction: column; }
+.card h2 { font-family: "Fell Primer", serif; font-weight: normal; font-size: 12.5pt; line-height: 1.08; letter-spacing: -0.005em; text-wrap: balance; }
+.card .effect { font-size: 9pt; line-height: 11.8pt; text-wrap: pretty; }
+.card .note { font-style: italic; font-size: 8.2pt; line-height: 10.7pt; }
+.card .foot { font-style: italic; font-size: 6.6pt; margin-top: auto; display: flex; justify-content: space-between; }
+.card img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* the empty frames for Sean's own art: marked as empty, never filled with a stand-in */
+.slot { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+        border: 0.35mm dashed currentColor; font-style: italic; font-size: 8pt; line-height: 1.3; padding: 2mm; }
+.slot .small { font-size: 6.6pt; opacity: 0.9; margin-top: 0.8mm; }
+
+/* ---- Answers: a window onto the pool, cold and polished ---- */
+.answer { background: var(--pewter); color: var(--pewter-ink); padding: 4mm 4mm 3.2mm; }
+.answer .window, .answer .slot { height: 47mm; flex: none; border: 0.35mm solid var(--celadon); padding: 0.9mm; background: var(--pewter-deep); }
+.answer .slot { border-style: dashed; color: var(--celadon); }
+.answer h2 { margin: 3.4mm 0 1.6mm; }
+.answer .note { color: #cfe0d5; margin-top: 1.8mm; }
+.answer .foot { color: #b9bfb8; border-top: 0.25mm solid #7c837d; padding-top: 1.2mm; }
+
+/* ---- Pages: a manuscript leaf, a drop initial in weld, ruled baselines ---- */
+.page { background: var(--vellum); color: var(--gall); padding: 5mm 5mm 3.6mm 5.5mm; }
+.page header { display: flex; gap: 3mm; align-items: flex-start; padding-bottom: 2mm; border-bottom: 0.3mm solid var(--gall); }
+.page header h2 { flex: 1; padding-top: 0.6mm; }
+.page .window, .page .slot { width: 17mm; height: 17mm; flex: none; border: 0.3mm solid var(--gall); }
+.page .slot { width: 20mm; height: 20mm; font-size: 6.2pt; padding: 0.8mm; }
+.page .slot .small { font-size: 5.4pt; }
+.page .effect { margin-top: 3mm; font-size: 9.6pt; line-height: 13pt;
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 12.4pt, rgba(43, 33, 24, 0.16) 12.4pt, rgba(43, 33, 24, 0.16) 13pt); }
+.page .effect::first-letter { font-family: "Fell Primer", serif; color: var(--weld); font-size: 17pt; line-height: 0; }
+.page .note { margin-top: auto; padding-top: 3mm; border-top: 0.25mm solid rgba(43, 33, 24, 0.35); font-size: 8.6pt; line-height: 11pt; text-wrap: pretty; }
+.page .foot { margin-top: 2.2mm; }
+.page .note::before { content: "\00B6\2002"; color: var(--weld); font-style: normal; }
+.page .foot { color: #6b5a42; justify-content: flex-end; }
+
+/* ---- Moments: a frame off a contact sheet, waiting for Sean's still ---- */
+.moment { background: var(--mulberry); color: var(--bone); padding: 0 4mm 3.2mm; }
+.moment .edge { margin: 0 -4mm; padding: 1.1mm 4mm; background: var(--darkroom); color: #c6a986; font-size: 6.6pt; font-style: italic; letter-spacing: 0.04em; }
+.moment .slot.photo { height: 37mm; margin-top: 3mm; flex: none; background: var(--darkroom); color: #b89aa3; border-color: #8a6a76; }
+.moment h2 { margin: 3mm 0 0.8mm; }
+.moment .note { color: #c9aeb6; }
+.moment .effect { margin-top: 2mm; }
+.moment .foot { color: #b89aa3; justify-content: flex-end; }
+
+/* ---- Seer: one order, read aloud, under a picture of the cellar or an empty frame for the Seer ---- */
+.seer { background: var(--soot); color: var(--tallow); padding: 4mm 4mm 3.2mm; text-align: center; }
+.seer .window, .seer .slot { height: 40mm; flex: none; border: 0.35mm solid var(--verdigris); }
+.seer .slot { border-style: dashed; color: #9fb2a5; }
+.seer h2 { font-style: italic; font-size: 10pt; margin: 3.2mm 0 1.6mm; color: #a9a08a; }
+.seer .order { font-family: "Fell Primer", serif; font-size: 13.5pt; line-height: 1.18; text-wrap: balance; }
+.seer .note { color: #8fa596; margin-top: 2.4mm; }
+.seer .foot { color: #a39a85; justify-content: center; }
+
+/* ---- backs: the room itself, full bleed, its name on a plate of its own ground ---- */
+.back { padding: 0; }
+.back img { position: absolute; inset: 0; }
+.back .plate { position: absolute; left: 0; right: 0; bottom: 0; padding: 3.2mm 4.5mm 4mm; }
+.card.back { text-align: left; }
+.card.back h2 { font-size: 19pt; font-style: normal; color: inherit; margin: 0; }
+.back p { font-style: italic; font-size: 8pt; margin-top: 0.6mm; }
+.back.answer .plate { background: var(--pewter); color: var(--pewter-ink); }
+.back.page .plate { background: var(--vellum); color: var(--gall); }
+.back.moment .plate { background: var(--mulberry); color: var(--bone); }
+.back.seer .plate { background: var(--soot); color: var(--tallow); }
+
+/* ---- the Seer track: one strip, 63 × 176 mm, on its own page ---- */
+.sheet.trackpage .block { left: 70.5mm; top: 57.5mm; width: 69mm; height: 182mm; display: block; }
+.card.track { width: 63mm; height: 176mm; padding: 5mm 4mm 3.2mm; text-align: left; }
+.track h2 { font-style: normal; font-size: 17pt; margin: 0; color: var(--tallow); }
+.track .how { font-style: italic; font-size: 8.4pt; line-height: 11pt; color: #a9a08a; margin: 1.6mm 0 3.2mm; text-wrap: pretty; }
+.track .tower { position: relative; height: 108mm; flex: none; border: 0.35mm solid var(--verdigris); }
+.track .rung { position: absolute; left: 0; right: 0; height: 0; display: flex; align-items: center; }
+.track .rung i { position: absolute; right: 3mm; width: 21mm; height: 21mm; margin-top: -10.5mm; top: 0;
+                 border: 0.4mm dashed var(--tallow); border-radius: 50%; background: rgba(43, 41, 37, 0.35); }
+.track .rung span { position: absolute; left: 0; top: -2.4mm; background: var(--soot); color: var(--tallow);
+                    font-style: italic; font-size: 7.8pt; line-height: 1; padding: 1.2mm 2mm 1.3mm 1.6mm; }
+.track .beyond { position: absolute; left: 0; margin-top: -2.4mm; background: var(--soot); color: #a39a85;
+                 font-style: italic; font-size: 7.4pt; line-height: 1; padding: 1.2mm 2mm 1.3mm 1.6mm; }
+.track .rung.left i { right: auto; left: 3mm; }
+.track .rung.left span { left: auto; right: 0; padding: 1.2mm 1.6mm 1.3mm 2mm; }
+.track .rung.base { position: relative; height: 23mm; margin-top: 1.6mm; }
+.track .rung.base i { top: 50%; right: 3mm; }
+.track .rung.base span { position: static; background: none; padding: 0; font-size: 8.4pt; }
+.track .rule { font-size: 8.6pt; line-height: 11pt; color: var(--tallow); margin-top: 1mm; text-wrap: pretty; }
+.track .foot { color: #a39a85; justify-content: flex-start; }
