@@ -398,7 +398,7 @@ art: slot: Faceless Seer
 
 ### Seer 10: A wisp on the stair
 DRAFT — edit me
-effect: Place a Wisp on the stair space of the highest hero's floor.
+effect: Place a Wisp on the stair space of the highest hero's floor, if no one stands there.
 note: Something already standing where I meant to go.
 art: slot: Echo Wisp
 

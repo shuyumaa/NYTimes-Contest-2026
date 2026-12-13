@@ -99,3 +99,9 @@ Floors: Ruling: scriptorium reframed (45 mm, az −10, column in the left third)
 Floors: Ruling: battlements sky is a painted card (bone to grey-blue, flat brushy clouds with a grey rim), 1.15 m and placed just outside frame at 0.7 m behind the aim — the first card was 1.6 m and its clouds were mixed in un-thresholded, so it read as a flat grey wash — cost if wrong: the backdrop is visibly a card, as it will be on set.
 Task 14: Ruling: card type stays 6.6–9 pt against the detector's 12 px screen floor — printed cards read at 30 cm; contrast and leading findings fixed instead — cost if wrong: a reprint at larger type.
 Characters: Ruling: added a sculpting-size sheet per figure and minis/fit_check.py (tests/test_fit_tool.py, RED→GREEN 7/7) — the user asked for more detail and for everything to fit; the sheet stays inside each fit-table row — cost if wrong: Sean ignores suggested proportions; the checker only enforces the table.
+Final review: self-review (no subagent tool)
+Final: fixed rules gap — a reach on the throne watched an undefined floor; now "watches no floor yet" (rulebook overflow/folio check re-run, clean)
+Final: fixed Seer 10 — a Wisp placed on an occupied stair space; now "if no one stands there" (card overflow check clean)
+Final: Ruling: card backs moved off the central column to each room's own feature — all four backs showed the same column, so the decks read as one — cost if wrong: re-crop
+Final: minor (deferred): Seer 11 does not say what happens if the Hall has no empty space left
+Final: minor (deferred): the overflow probe flags A4 sheets 1 px wider than their box (sheet furniture, not cards)
