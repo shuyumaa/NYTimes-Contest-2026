@@ -379,7 +379,7 @@ def floor_hall(nt):
     ang = math_op(nt, "ARCTAN2", sep.outputs["Y"], sep.outputs["X"])
     spoke = math_op(nt, "LESS_THAN", math_op(nt, "MULTIPLY", math_op(nt, "ABSOLUTE", math_op(nt, "SINE", math_op(nt, "MULTIPLY", ang, 6.0))), r), 0.4)
     inlay = math_op(nt, "MINIMUM", math_op(nt, "ADD", ring, spoke), 1.0)
-    slate = ramp(nt, noise(nt, 0.15, 8.0, 0.7, co), [(0.3, lin("#14191d")), (0.7, lin("#26303a"))])
+    slate = ramp(nt, noise(nt, 0.15, 8.0, 0.7, co), [(0.3, lin("#2e3433")), (0.7, lin("#4a524f"))])   # pewter slate, not black
     col = mix_rgb(nt, inlay, slate, lin("#c9ccc4"))
     rough = math_op(nt, "ADD", 0.18, math_op(nt, "MULTIPLY", inlay, 0.5))
     return col, rough, math_op(nt, "SUBTRACT", 1.0, inlay)
@@ -498,8 +498,8 @@ def assign(model):
     brass = mat_plain("brass", "#a37a35", rough=0.35, metal=1.0)
     parchment = mat_plain("parchment", "#d9c8a0", rough=0.85)
     linen = mat_plain("linen", "#d8cdb2", rough=0.95)
-    pool = mat_plain("pool", "#9fc9b8", rough=0.05, emit="#cfe8dc", strength=4.0, transmission=0.4)     # pale celadon, not neon
-    lens = mat_plain("lens", "#e8e2d4", rough=0.05, emit="#fff3e0", strength=8.0, transmission=0.6)      # daylight coming in
+    pool = mat_plain("pool", "#5f7f72", rough=0.04, emit="#b9d3c4", strength=0.35, transmission=0.0)    # still water over celadon glaze: lit by the LED under it, not a lamp
+    lens = mat_plain("lens", "#e8e2d4", rough=0.05, emit="#fff3e0", strength=4.0, transmission=0.6)      # daylight coming in
     flame = mat_plain("flame", "#ffb060", rough=0.5, emit="#ffa850", strength=25.0)
     hidden = mat_plain("hidden", "#2a2c30", rough=0.6)
     steel = mat_plain("steel", "#8d9196", rough=0.3, metal=1.0)
@@ -620,6 +620,7 @@ def point(name, at, watts, hexs, radius=0.002):
     d.energy, d.color, d.shadow_soft_size = watts, lin(hexs)[:3], radius
     o = bpy.data.objects.new(name, d)
     o.location = at
+    o.visible_camera = False      # the LED itself is hidden in its fitting; only its light shows
     bpy.context.scene.collection.objects.link(o)
     return o
 
@@ -682,22 +683,29 @@ def world(hexs, strength):
 
 
 def sky(cam):
-    """A painted dusk backdrop flat hung behind the battlements (as it would be on set):
-    peach at the horizon, rose, then slate blue overhead, graded by world height."""
-    world("#c9ccd0", 0.8)
+    """The painted sky card hung behind the battlements, as on set (docs/painting.md, the set list):
+    bone at the bottom to a soft overcast grey-blue at the top, with loose brushy clouds. It is graded
+    up the card itself, so the whole range shows in frame."""
+    world("#b9bdc1", 0.5)
     aim = cam.constraints[0].target.location
     d = (Vector(aim) - cam.location).normalized()
-    bpy.ops.mesh.primitive_plane_add(size=1.6, location=Vector(aim) + d * 0.7)
+    bpy.ops.mesh.primitive_plane_add(size=1.15, location=Vector(aim) + d * 0.7)   # just wider than the frame at that depth
     flat = bpy.context.object
     flat.visible_shadow = False
     flat.constraints.new("TRACK_TO").target = cam
     flat.constraints[0].track_axis, flat.constraints[0].up_axis = "TRACK_Z", "UP_Y"
     m, nt, bsdf = new_mat("dusk_flat")
-    geo = node(nt, "ShaderNodeNewGeometry")
+    tc = node(nt, "ShaderNodeTexCoord")
     sep = node(nt, "ShaderNodeSeparateXYZ")
-    link(nt, geo.outputs["Position"], sep.inputs[0])
-    col = ramp(nt, sep.outputs["Z"], [(0.30, lin("#e3e0d8")), (0.45, lin("#c4c7c8")), (0.65, lin("#98a3ae"))])
-    col = mix_rgb(nt, math_op(nt, "MULTIPLY", noise(nt, 6.0, 5.0, 0.6), 0.3), col, lin("#eeebe4"))   # brushy cloud
+    link(nt, tc.outputs["Generated"], sep.inputs[0])
+    col = ramp(nt, sep.outputs["Y"], [(0.25, lin("#d8d1bf")), (0.55, lin("#a7adb1")), (0.85, lin("#73808c"))])
+    stretch = node(nt, "ShaderNodeMapping")                      # clouds lie flat: wide strokes, short in height
+    stretch.inputs["Scale"].default_value = (1.0, 2.6, 1.0)
+    link(nt, tc.outputs["Generated"], stretch.inputs["Vector"])
+    puff = ramp(nt, noise(nt, 3.2, 5.0, 0.62, stretch.outputs["Vector"]), [(0.48, (0, 0, 0, 1)), (0.66, (1, 1, 1, 1))])
+    lit = mix_rgb(nt, math_op(nt, "MULTIPLY", puff, 0.75), col, lin("#ebe6da"))       # cloud tops catch the overcast
+    under = ramp(nt, noise(nt, 3.2, 5.0, 0.62, stretch.outputs["Vector"]), [(0.40, (0, 0, 0, 1)), (0.50, (1, 1, 1, 1)), (0.60, (0, 0, 0, 1))])
+    col = mix_rgb(nt, math_op(nt, "MULTIPLY", under, 0.30), lit, lin("#8b9096"))    # a greyer rim under each cloud
     nt.nodes.remove(bsdf)
     em = node(nt, "ShaderNodeEmission")
     link(nt, col, em.inputs["Color"])
@@ -725,10 +733,10 @@ def build(scene_name):
     sc = bpy.context.scene
     if scene_name == "hero":
         tabletop()
-        aim = empty((0.02, 0, 0.215))
+        aim = empty((0.0, 0, 0.205))
         cam = bpy.data.objects.new("camera", bpy.data.cameras.new("camera"))
-        cam.data.lens, cam.data.sensor_width = 70.0, 36.0
-        cam.location = (-0.55, -1.95, 0.34)
+        cam.data.lens, cam.data.sensor_width = 70.0, 36.0    # the long end of the 24-70 GM II
+        cam.location = (0.264, -1.729, 0.283)     # 1.75 m, three-quarter on the open front, so the five floors read as rooms
         cam.constraints.new("TRACK_TO").target = aim
         cam.data.dof.use_dof, cam.data.dof.focus_object, cam.data.dof.aperture_fstop = True, aim, 4.0
         sc.collection.objects.link(cam)
@@ -736,34 +744,34 @@ def build(scene_name):
         area("key", (0.5, -1.0, 0.55), aim, 40.0, "#ffe6c8", 0.5)
         area("rim", (-0.4, 0.6, 0.9), aim, 35.0, "#e8e4dc", 0.6)
         world("#0a0908", 1.0)
-        for r, (w, c) in {0: (0.25, "#ffb070"), 1: (0.4, "#cfeadf"), 2: (0.12, "#ffd49a"), 3: (0.3, "#ffcf9a"), 4: (0.3, "#ffd9a8")}.items():
+        for r, (w, c) in {0: (0.6, "#ffb070"), 1: (1.2, "#dfe8e2"), 2: (0.35, "#ffd49a"), 3: (0.7, "#ffcf9a"), 4: (0.6, "#ffd9a8")}.items():
             leds(r, w, c)
         sc.view_settings.exposure = -1.0
     elif scene_name == "dungeon":
-        room_cam(0, 70.0, 4.0, 0.50, dz=0.012, az=-3)   # filmable: 24-70 GM II at 50 mm, 0.40 m back, lens axis 45 mm off the table (tower on a 20 mm riser), the cellar opening fills the frame
+        room_cam(0, 50.0, 8.0, 0.28, dz=-0.012, az=-3, look_dz=-0.006)   # filmable: 24-70 GM II at 50 mm, 0.28 m back, lens axis 83 mm off the table (tower on a 60 mm riser): docs/shot_list.md O4
         leds(0, 0.7, "#ffb070")
-        area("door", (0.1, -0.5, 0.06), empty((-0.03, 0.03, 0.02)), 2.0, "#b8b4aa", 0.3)   # grey daylight down the cellar stair
+        area("door", (0.1, -0.5, 0.06), empty((-0.03, 0.03, 0.02)), 3.5, "#b8b4aa", 0.3)   # grey daylight down the cellar stair
         world("#020203", 1.0)
-        haze(0.004, 0.05, 1.0, "#d8d2c6")   # smoke, not orange fog
+        haze(0.004, 0.05, 0.35, "#d8d2c6")   # smoke, not orange fog
         sc.view_settings.exposure = -0.2
     elif scene_name == "hall":
-        room_cam(1, 50.0, 4.0, 0.40, dz=0.075, az=20, look_dz=-0.02, at=(-0.06, 0.0))   # from the front, over the stair, down onto the inlaid floor
-        leds(1, 6.0, "#cfeadf")
-        area("moon", (-0.25, -0.30, 0.20), empty((-0.04, 0.05, 0.07)), 2.6, "#e4e8ee", 0.10)
-        world("#050606", 1.0)
-        sc.view_settings.exposure = 0.7
+        room_cam(1, 35.0, 4.0, 0.28, dz=0.075, az=2, look_dz=-0.02, at=(-0.02, 0.025))   # whole room: pillars, inlaid slate, the stair   # from the front, over the stair, down onto the inlaid floor
+        leds(1, 1.5, "#cde2d5")      # the LED under the celadon pool glaze
+        area("north", (-0.30, -0.28, 0.16), empty((-0.04, 0.03, 0.07)), 7.0, "#e2e5e3", 0.25)   # grey north daylight from the open front
+        world("#0b0c0c", 1.0)
+        sc.view_settings.exposure = 0.2
     elif scene_name == "scriptorium":
-        room_cam(2, 45.0, 4.0, 0.36, dz=0.05, az=3, look_dz=-0.01)
+        room_cam(2, 45.0, 4.0, 0.36, dz=0.05, az=-10, look_dz=-0.01, at=(0.035, 0.035))   # column left of centre: the shelves and the candles carry the frame
         leds(2, 0.25, "#ffd49a")
         area("hearth", (-0.25, -0.2, 0.17), empty((0, 0.05, 0.17)), 0.8, "#e8d2b0", 0.3)
         area("window", (0.25, -0.15, 0.26), empty((-0.05, 0.05, 0.18)), 0.9, "#e9e7e2", 0.15)   # overcast daylight through the slit
         world("#060504", 1.0)
         sc.view_settings.exposure = 0.0
     elif scene_name == "obscura":
-        room_cam(3, 45.0, 4.0, 0.36, dz=0.045, az=9, look_dz=-0.005)
+        room_cam(3, 28.0, 5.6, 0.24, dz=0.03, az=-18, look_dz=-0.005, at=(0.02, 0.01))   # from the left of the open front: the lens port back left, the beam across, the lit linen right
         lens = [x for x in LEDS if x["kind"] == "lens"][0]["at"]
         d = bpy.data.lights.new("beam", "SPOT")
-        d.energy, d.color, d.spot_size, d.spot_blend, d.shadow_soft_size = 28.0, lin("#fff4e4")[:3], math.radians(10), 0.25, 0.0005
+        d.energy, d.color, d.spot_size, d.spot_blend, d.shadow_soft_size = 14.0, lin("#fff4e4")[:3], math.radians(14), 0.7, 0.002
         o = bpy.data.objects.new("beam", d)
         screen = Vector((0.096, -0.047, 0.278))
         at = Vector(tuple(c * MM for c in lens))
@@ -772,14 +780,14 @@ def build(scene_name):
         o.constraints.new("TRACK_TO").target = empty((0.096, -0.047, 0.278))   # across the room onto the linen screen
         leds(3, 0.45, "#ffcf9a")
         area("dusk", (-0.2, -0.4, 0.3), empty((0, 0, 0.26)), 0.12, "#8a3a32", 0.4)   # darkroom safelight
+        haze(0.236, 0.31, 0.12, "#e6e2da")   # dust in the daylight beam: neutral, sparse
         world("#060405", 1.0)
-        haze(0.236, 0.32, 1.8, "#eeeae4", aniso=0.35)
-        sc.view_settings.exposure = 0.8
+        sc.view_settings.exposure = 1.1
     elif scene_name == "battlements":
         room_cam(4, 35.0, 5.6, 0.36, dz=0.09, az=40, look_dz=-0.01)
         sky(sc.camera)
         sun = bpy.data.lights.new("sun", "SUN")
-        sun.energy, sun.color, sun.angle = 3.4, lin("#f6f1ea")[:3], math.radians(9.0)   # thin overcast: soft shadows, true colour
+        sun.energy, sun.color, sun.angle = 4.0, lin("#f6f1ea")[:3], math.radians(9.0)   # thin overcast: soft shadows, true colour
         o = bpy.data.objects.new("sun", sun)
         o.rotation_euler = (math.radians(40), 0.0, math.radians(-35))
         sc.collection.objects.link(o)

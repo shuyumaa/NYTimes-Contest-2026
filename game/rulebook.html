@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Tower of 2026: rules</title>
+<style>
+@font-face { font-family: "Fell"; src: url("fonts/IMFeENrm28P.ttf"); }
+@font-face { font-family: "Fell"; font-style: italic; src: url("fonts/IMFeENit28P.ttf"); }
+@font-face { font-family: "Fell Primer"; src: url("fonts/IMFeGPrm28P.ttf"); }
+@font-face { font-family: "Fell Primer"; font-style: italic; src: url("fonts/IMFeGPit28P.ttf"); }
+:root {
+  --limestone: #d9d3c4; --umber: #2f2a20; --rule: #8b8574;
+  --soot: #3d3a33; --pewter: #545a55; --celadon: #557465; --weld: #6e5416; --mulberry: #4e3440; --lime-dark: #574f3e;
+}
+@page { size: A5; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: #8c877c; }
+body { font-family: "Fell", serif; color: var(--umber); font-size: 11.5pt; line-height: 16pt; font-variant-numeric: oldstyle-nums;
+       -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+::selection { background: var(--celadon); color: #fff; }
+.page { width: 148mm; height: 210mm; background: var(--limestone); position: relative; overflow: hidden; margin: 0 auto 8mm;
+        padding: 17mm 16mm 16mm 18mm; break-after: page; }
+@media print { html { background: none; } .page { margin: 0; } }
+h1, h2, h3 { font-family: "Fell Primer", serif; font-weight: normal; text-wrap: balance; }
+h2 { font-size: 24pt; line-height: 1.1; margin-bottom: 6mm; letter-spacing: -0.005em; }
+h3 { font-size: 15pt; line-height: 1.15; margin: 6mm 0 1.6mm; }
+.step { font-family: "Fell Primer", serif; font-size: 13pt; }
+ul { list-style: none; }
+ul li { position: relative; }
+ul li::before { content: "\2013"; position: absolute; left: -4.5mm; color: var(--rule); }
+p { max-width: 104mm; }
+p + p { margin-top: 2.4mm; }
+em { font-style: italic; }
+.folio { position: absolute; bottom: 9mm; left: 18mm; right: 16mm; font-style: italic; font-size: 9pt; color: var(--lime-dark);
+         display: flex; justify-content: space-between; }
+ul, ol { margin: 2mm 0 0 5mm; max-width: 100mm; }
+li + li { margin-top: 1.8mm; }
+.chapter-hall h3 { color: var(--pewter); }
+.chapter-scriptorium h3 { color: var(--weld); }
+.chapter-obscura h3 { color: var(--mulberry); }
+.chapter-battlements h3 { color: var(--lime-dark); }
+
+/* cover: the hero render, the title under it */
+.cover { padding: 0 0 16mm; background: #2b2925; color: #e3d9c2; }
+.cover img { display: block; width: 100%; height: 132mm; object-fit: cover; object-position: 50% 40%; }
+.cover .title { padding: 9mm 16mm 0 18mm; }
+.cover h1 { font-size: 30pt; line-height: 1.02; letter-spacing: -0.01em; }
+.cover p { font-style: italic; margin-top: 4mm; color: #c7bba0; max-width: 100mm; }
+.cover .folio { color: #a89d85; }
+
+/* rooms: a small picture beside each room's action, in its own chapter colour */
+.room { display: grid; grid-template-columns: 30mm 1fr; gap: 4.5mm; align-items: start; }
+.room + .room { margin-top: 6mm; }
+.room img { width: 30mm; height: 20mm; object-fit: cover; display: block; border: 0.3mm solid var(--umber); }
+.room h3 { margin-top: -0.6mm; }
+.room p { font-size: 10.6pt; line-height: 14.4pt; }
+
+/* the turn: three steps in order, so they are numbered */
+ol.turn { list-style: none; margin-left: 0; counter-reset: step; }
+ol.turn li { counter-increment: step; padding-left: 9mm; position: relative; }
+ol.turn li + li { margin-top: 3.4mm; }
+ol.turn li::before { content: counter(step); position: absolute; left: 0; top: -2.4mm; font-family: "Fell Primer", serif; font-size: 20pt; color: var(--celadon); }
+
+dl { display: grid; grid-template-columns: 22mm 1fr; column-gap: 5mm; row-gap: 2.8mm; max-width: 112mm; }
+dt { font-family: "Fell Primer", serif; font-size: 11.5pt; }
+dd { font-size: 10.6pt; line-height: 14.2pt; }
+
+.aside { margin-top: 7mm; padding: 3.6mm 4.4mm; border: 0.3mm solid var(--rule); font-style: italic; font-size: 10.4pt; line-height: 14pt; max-width: 108mm; }
+.blank { background: #e4dfd2; }
+.blank h2 { margin-top: 4mm; }
+</style>
+</head>
+<body>
+
+<section class="page cover">
+  <img src="art/rule-cover.png" alt="The tower on its table, cut open on one side, five floors lit from within.">
+  <div class="title">
+    <h1>The Tower of 2026</h1>
+    <p>A game for one to four players, played together against the Faceless Seer. Designed, printed and painted by Sean.</p>
+  </div>
+  <div class="folio"><span>My Wonderland: Year of 2026</span><span>1</span></div>
+</section>
+
+<section class="page">
+  <h2>What is in the tower</h2>
+  <p>A tower of five floors on one spindle. The Dungeon at the bottom stays still. The four floors above it each turn on their own, one click at a time, and each has a stair that only meets the floor above when the two line up.</p>
+  <ul>
+    <li>The tower, its roof and the Seer's throne</li>
+    <li>Seven figures: the Faceless Seer, the Apprentice, the Echo Smith, the Archivist, the Obscura Keeper, four Echo Wisps and the Blank Piece</li>
+    <li>70 cards: 18 Answers, 18 Pages, 18 Moments and 16 Seer cards</li>
+    <li>The Seer track, a long strip printed with the cards</li>
+    <li>20 Static tokens, 15 Insight tokens and 12 Memory tiles</li>
+    <li>This book, whose last page is empty</li>
+  </ul>
+  <p class="aside">Every floor is a part of one year. The Hall of Echoes is the year agentic AI arrived. The Scriptorium is reading and writing. The Camera Obscura is everything filmed and photographed. The Battlements are what comes after.</p>
+  <div class="folio"><span>The Tower of 2026</span><span>2</span></div>
+</section>
+
+<section class="page">
+  <h2>Setting up</h2>
+  <ul>
+    <li>Stand every hero on a start space in the Dungeon. With fewer than four players, each player can still play one Apprentice.</li>
+    <li>Sit the Faceless Seer on its throne. It stays there all game. Put one Static token on the throne at the foot of the Seer track: that is its reach.</li>
+    <li>Put each guardian on its own floor: the Echo Smith in the Hall, the Archivist in the Scriptorium, the Obscura Keeper in the Obscura.</li>
+    <li>Turn each of the four floors to a random click.</li>
+    <li>Shuffle the Answers, Pages, Moments and Seer cards into four piles.</li>
+    <li>Keep the Wisps, the tokens and the Blank Piece beside the tower.</li>
+  </ul>
+  <p style="margin-top:5mm">The youngest player goes first. Play passes to the left. When every hero has taken a turn, the Seer takes its turn.</p>
+  <div class="folio"><span>The Tower of 2026</span><span>3</span></div>
+</section>
+
+<section class="page">
+  <h2>On your turn</h2>
+  <ol class="turn">
+    <li><span class="step">Turn.</span> Rotate any one floor by one click, either way. This is how paths open and close, for everyone.</li>
+    <li><span class="step">Move or Climb.</span> Move up to two spaces round your floor. Or, from the stair space, if the stair lines up with the floor above, Climb it.</li>
+    <li><span class="step">Act.</span> Take the action of the room you are in. The next page tells you what each room does.</li>
+  </ol>
+  <p style="margin-top:6mm">Only one figure stands on a space. You can pass a hero or a guardian, but not stop on them. You can't move onto or through a space with an Echo Wisp on it.</p>
+  <p>Cards you keep stay face up in front of you. You may hold any number.</p>
+  <div class="folio"><span>The Tower of 2026</span><span>4</span></div>
+</section>
+
+<section class="page">
+  <h2>The rooms</h2>
+  <div class="room chapter-hall"><img src="art/rule-hall.png" alt="">
+    <div><h3>The Hall of Echoes</h3><p>Draw an Answer and use it. Answers are strong. Every Answer you draw adds 1 Static to you. If the Echo Smith is on this floor, it adds none.</p></div></div>
+  <div class="room chapter-scriptorium"><img src="art/rule-scriptorium.png" alt="">
+    <div><h3>The Scriptorium</h3><p>Read: gain 1 Insight and draw a Page. Most Pages work on your next turn. With the Archivist here, gain 1 more Insight.</p></div></div>
+  <div class="room chapter-obscura"><img src="art/rule-obscura.png" alt="">
+    <div><h3>The Camera Obscura</h3><p>Discard any card or token to take a Memory tile and draw a Moment. With the Obscura Keeper here, it costs nothing.</p></div></div>
+  <div class="room chapter-battlements"><img src="art/rule-battlements.png" alt="">
+    <div><h3>The Battlements</h3><p>Place one of your Memory tiles on the empty plinth.</p></div></div>
+  <div class="folio"><span>The Tower of 2026</span><span>5</span></div>
+</section>
+
+<section class="page">
+  <h2>The Seer's turn</h2>
+  <p>After every round, flip the top Seer card and do what it says. It may turn a floor, send Echo Wisps onto spaces, or move the Seer's reach.</p>
+  <h3>The Seer's reach</h3>
+  <p>The Seer never leaves its throne. Its reach is the Static token on the Seer track, sitting on the floor it is watching. At the end of the Seer's turn, every hero on that floor or below it takes 1 Static. While it sits on the throne it watches no floor yet. The reach moves one floor at a time and never climbs past the Obscura. The Battlements are out of its reach.</p>
+  <h3>Static</h3>
+  <p>Static is the noise of answers you didn't work out yourself. Insight cancels it, one for one, at any time.</p>
+  <p>When a hero holds 6 Static, the reach moves to that hero's floor and the hero goes back down to an empty start space in the Dungeon. Put that Static back in the box.</p>
+  <h3>The guardians</h3>
+  <p>The Echo Smith, the Archivist and the Obscura Keeper don't move unless a card moves them. They only change what their room's action does.</p>
+  <div class="folio"><span>The Tower of 2026</span><span>6</span></div>
+</section>
+
+<section class="page" id="glossary">
+  <h2>Words in this book</h2>
+  <dl>
+    <dt>Answer</dt><dd>A card from the Hall of Echoes. Strong, quick, and it adds Static.</dd>
+    <dt>Climb</dt><dd>Going up a stair to the floor above, only when the two stairs line up.</dd>
+    <dt>Insight</dt><dd>A token from reading. It cancels one Static, or lets you look at the next Seer card.</dd>
+    <dt>Memory</dt><dd>A tile with one of the film's stills in it, made in the Camera Obscura and placed on the Battlements.</dd>
+    <dt>Moment</dt><dd>A card drawn with a Memory tile. Each one holds a real photograph.</dd>
+    <dt>Page</dt><dd>A card from the Scriptorium. Slow: most work on your next turn.</dd>
+    <dt>Reach</dt><dd>The floor the Seer is watching, marked on the Seer track. Heroes on it or below take Static.</dd>
+    <dt>Stair space</dt><dd>The space at the foot of a floor's stair. You Climb from it, and arrive at the space by the top of the stair.</dd>
+    <dt>Static</dt><dd>A token. At 6, the Seer finds you.</dd>
+    <dt>Turn</dt><dd>Rotating one floor by one click. Also what you take, each time it's you.</dd>
+    <dt>Wisp</dt><dd>One of the Seer's four Echo Wisps. A space with a Wisp is blocked.</dd>
+  </dl>
+  <p class="aside">When every hero stands on the Battlements, turn the page.</p>
+  <div class="folio"><span>The Tower of 2026</span><span>7</span></div>
+</section>
+
+<section class="page blank"><h2>How to Win</h2></section>
+
+</body>
+</html>

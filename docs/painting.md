@@ -89,7 +89,7 @@ Each room has one hue family and one accent. Its light is what a real source loo
 | Room (chapter) | Stone | Floor | Accent | Light on camera |
 | --- | --- | --- | --- | --- |
 | **Dungeon** (the first piece) | Soot and green-black damp | Uneven flagstones, mud and old straw in the joints, wet patches | Verdigris iron, bone runes | Two tallow torches, grey daylight down the stair |
-| **Hall of Echoes** (ch. 1, AI) | Pewter with grey lichen | Polished black slate, silver inlaid rings and spokes | The pale celadon pool | The pool, and a neutral moon from the front left |
+| **Hall of Echoes** (ch. 1, AI) | Pewter with grey lichen | Polished dark pewter slate, silver inlaid rings and spokes | The pale celadon pool | The pool, and grey north daylight from the front left |
 | **Scriptorium** (ch. 2, literature) | Limewash and vellum | Oak boards, a madder-and-weld rug with an oak-gall black border | Red and green book spines | Beeswax candles, overcast window light |
 | **Camera Obscura** (ch. 3, photo/film) | Mulberry darkroom plaster | Cream and black marble chequer, veined | A dim red safelight | One neutral daylight beam from the lens onto the linen |
 | **Battlements** (ch. 4, the missing piece) | Honey limestone | Big pavers, moss in the joints, a few orange lichen rosettes | Pale raw timber | Thin overcast morning against a grey painted sky |
@@ -129,12 +129,13 @@ The renders in `renders/scenes/` show the tower on a real set, not floating in g
 
 Every scene has its own light. Copy it from the renders:
 - **Dungeon:** the two torch LEDs (warm white, 2700 K), plus a little grey daylight down the stair.
-  - Put the tower on a 20 mm riser.
-  - Shoot at 70 mm from 0.5 m back, with the lens axis 45 mm above the table, so the cellar opening fills the frame. That's easy on the 24-70 GM II.
-- **Hall of Echoes:** the pool LED behind a pale-green filter (or the clear paint), and a neutral 5600 K moon from the front left.
-  - Shoot at 50 mm from 0.4 m, slightly from the right and above, looking down past the low stair steps.
+  - Put the tower on a 60 mm riser.
+  - Shoot at 50 mm from 0.28 m back, with the lens axis 83 mm above the table, so the cellar opening fills the frame (shot O4 in `docs/shot_list.md`).
+- **Hall of Echoes:** the pool LED under its celadon glaze (or a pale-green filter), and a soft neutral 5600 K panel from the front left, like grey north daylight.
+  - Shoot at 40 mm from 0.34 m, slightly from the left and above, so the pillars, the inlaid slate and the stair all show (shot 1A).
 - **Scriptorium:** the candle LEDs, a soft warm bounce card on the left, and a dim daylight panel through the slit.
-  - Shoot at 45 mm from 0.36 m.
-- **Camera Obscura:** a narrow 5600 K beam (a torch through a straw or a snoot) from the lens onto the linen screen, in light haze. Add a dim red LED for the safelight.
+  - Shoot at 45 mm from 0.36 m (shot 2A).
+- **Camera Obscura:** a narrow 5600 K beam (a torch through a straw or a snoot) from the lens onto the linen screen. Add a dim red LED for the safelight.
+  - Shoot at 35 mm from 0.24 m, from inside the open front, so the wall doesn't block the left of the frame (shot 3A). Keep the haze to a single puff for the beam close-up (3B); in the wide shot it flattens the room.
 - **Battlements:** one big soft daylight source (an overcast-sky look) in front of the grey painted card.
 - **Hero:** one warm key from the front right, a neutral back light, and the candles on the table.

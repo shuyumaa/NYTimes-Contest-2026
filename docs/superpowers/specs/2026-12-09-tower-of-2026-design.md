@@ -93,9 +93,11 @@ Obscura).
    - **Battlements**: place a Memory on the empty plinth.
 
 ### The Seer's turn (after each round)
-Flip a **Seer card**. It may rotate a floor, move the Seer up its lift (a cage in the central
-shaft), or send Echo Wisps onto spaces. At **6 Static**, the Seer reaches your floor and the hero
-there is sent back to the Dungeon.
+Flip a **Seer card**. It may rotate a floor, move the Seer's reach up or down the Seer track, or
+send Echo Wisps onto spaces. The Seer itself never leaves the throne: at ~140 mm it fits no floor,
+and the tower has no lift (ruled 2026-12-13, see docs/characters.md). Its reach is a Static token
+on the track. At **6 Static**, the reach jumps to your floor and that hero goes back to an empty
+start space in the Dungeon.
 
 ### Ending (the twist)
 The last page of the rulebook, **"How to Win"**, is blank. When all heroes reach the Battlements,
@@ -115,7 +117,7 @@ sockets. Each has a "best side" that faces the camera. Original designs only.
 
 | Character | Role | Scale | Look | Board tie-in |
 | --- | --- | --- | --- | --- |
-| **The Faceless Seer** | Boss (secretly AI) | ~140 mm | Hooded robe, blank mirror face, too many fingers, scrying orb, crown of floating runes with a hidden four-point star | Rides the central lift. Its orb and face light up |
+| **The Faceless Seer** | Boss (secretly AI) | ~140 mm | Hooded robe, blank mirror face, too many fingers, scrying orb, crown of floating runes with a hidden four-point star | Sits on the throne all game; its reach is tracked on the Seer track. Its orb and face light up |
 | **The Apprentice** | Player (you) | ~45 mm | Young traveller, satchel, unfinished map scroll | Starting piece |
 | **The Archivist** | Guardian of floor 2 | ~50 mm | Monk whose robe is made of pages, chained book | A Scriptorium action gives +1 Insight when here |
 | **The Obscura Keeper** | Guardian of floor 3 | ~55 mm | Moth-winged keeper with a lens lantern (lit) | Memory tiles cost nothing when here |

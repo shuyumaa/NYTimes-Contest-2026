@@ -276,12 +276,16 @@ def battlements_print_crane():
 
 @model
 def battlements_print_scaffolds():
-    out, x = [], 0.0
+    """Laid flat in rows that wrap at 200 mm, so the plate stays inside the P2S's 246 × 246."""
+    out, x, y, row_d = [], 0.0, 0.0, 0.0
     for sc in SCAFFOLDS:
         f = scaffold(*sc, flat=True)
         bb = f.bounding_box()
-        out.append(f.moved(bd.Location((x - bb.min.X, -bb.min.Y, 0))))
+        if x and x + bb.size.X > 200.0:
+            x, y, row_d = 0.0, y + row_d + 6.0, 0.0
+        out.append(f.moved(bd.Location((x - bb.min.X, y - bb.min.Y, 0))))
         x += bb.size.X + 6.0
+        row_d = max(row_d, bb.size.Y)
     return bd.Compound(children=out)
 
 
